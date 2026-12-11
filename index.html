@@ -14,7 +14,7 @@
 <meta property="og:title" content="YLC FWD Pocket">
 <meta property="og:description" content="Your guidebook, your day, your next step. The companion app for the 25th Young Leaders Conference.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: bold, warm, youthful; a pocket diary you carry around the conference.
    IDEA: the YLC Leadership Guidebook itself, a passport of stamps; every screen is a stamp.
@@ -162,119 +162,149 @@ textarea{min-height:88px;resize:vertical}
 </style>
 
 <style>
-/* v3 product layer: calm surfaces, one accent, consistent type and spacing */
-:root{--bg:light-dark(#f4f4f7,#0c0d22);--card:light-dark(#ffffff,#17183a);--line:light-dark(#e4e4ec,#2a2b55);--ink:light-dark(#15162f,#eceefe);--soft:light-dark(#62647c,#a4a7c8);--r:16px}
-body{font:15.5px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-h1{font-size:34px}h2{font-size:28px}h3{font-size:21px}
-.bar{background:var(--navy);padding:6px 8px;gap:2px;min-height:58px}
-.bar .t{font:600 17px Inter,sans-serif;letter-spacing:0;padding-left:4px}
-.ib{width:42px;height:42px;border-radius:12px}.ib svg{width:22px;height:22px}
-.ib.home{background:#ffffff1a;color:#fff}
-.bell{position:relative}.badge{position:absolute;top:5px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--orange);color:#fff;font:700 11px/18px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--navy)}
-main{padding:16px 16px 104px}
-.stamp{-webkit-mask:none;mask:none;border-radius:var(--r);border:1px solid var(--line);box-shadow:0 1px 2px light-dark(#15162f0a,#0006);padding:20px;margin-bottom:12px}
-.fade{animation:in .25s ease}
-.btn{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px}
-.btn.solid{background:var(--orange);border-color:var(--orange);color:#fff}
+/* v4 "passport" layer.
+   Subject: the YLC pocket diary, a passport you collect stamps in. Audience: 18–24 year olds on phones in busy halls.
+   One loud thing: today's colour field with the live session set huge, like a departure board. Everything else is quiet paper.
+   Type: Archivo only. Condensed heavy (wdth 62) for display, normal width for reading.
+   Colour: ink #191B4D, navy #272A6A, paper #F5F6FA, sheet #FFF, signal #F15822, jubilee #FFD84A; each day floods its own colour. */
+:root{--paper:light-dark(#f5f6fa,#0f1029);--sheet:light-dark(#ffffff,#181a3d);--ink:light-dark(#191b4d,#eef0ff);--soft:light-dark(#5d6080,#a7aacb);--rule:light-dark(#dfe1ea,#2b2d57);--bg:var(--paper);--card:var(--sheet);--line:var(--rule)}
+body{font:400 16px/1.55 Archivo,system-ui,sans-serif;font-stretch:100%;-webkit-font-smoothing:antialiased;background:var(--paper)}
+h1,h2,h3,.cap,.disp{font-family:Archivo,sans-serif;font-stretch:62%;font-weight:850;letter-spacing:-.005em;line-height:.98}
+h1{font-size:44px}h2{font-size:32px}h3{font-size:24px}
+.bar{background:var(--navy);padding:6px 8px;gap:2px;min-height:56px}
+.bar .t{font:600 16px Archivo,sans-serif;letter-spacing:0;padding-left:6px}
+.ib{width:42px;height:42px;border-radius:10px}.ib svg{width:22px;height:22px}.ib.home{background:transparent;color:var(--yellow)}
+.bell{position:relative}.badge{position:absolute;top:6px;right:5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--orange);color:#fff;font:700 11px/17px Archivo,sans-serif;text-align:center}
+main{padding:16px 16px 100px}
+.stamp{-webkit-mask:none;mask:none;background:var(--sheet);border:0;border-radius:14px;box-shadow:none;padding:20px;margin-bottom:12px}
+.fade{animation:none}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--rule);background:var(--sheet);color:var(--ink);font-weight:600;font-size:15px}
+.btn.solid{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+.btn.signal{background:var(--orange);border-color:var(--orange);color:#fff}
 .btn.y{background:var(--yellow);border-color:var(--yellow);color:var(--navy)}
-.btn:disabled{opacity:.6}
-.now .btn,.now a.btn{background:#ffffff14;border-color:#ffffff3d;color:#fff}
-.note{border-left:2px solid var(--line);color:var(--soft)}
-label.f{font-weight:600;font-size:13.5px;margin:14px 0 6px}
-input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:16px}
-input:focus,textarea:focus,select:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px light-dark(#272a6a22,#8e94ff44)}
-.links a{border-width:1px;font-weight:600;border-radius:10px;padding:5px 10px;color:var(--ink);border-color:var(--line);background:var(--card)}
-.muted{font-size:13.5px}
-.phead{margin:6px 0 14px}.phead h1{font-size:34px;margin-bottom:4px}
-.h2s{font-size:24px;margin-bottom:10px}.h3s{font-size:19px;margin:18px 0 4px}
-/* home */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:20px;border-radius:20px;background:var(--navy);color:#fff;margin-bottom:14px}
-.hero .kick{font-size:12px;font-weight:600;color:#ffffffa6}
-.hero h1{color:var(--yellow);font-size:clamp(34px,10vw,44px);margin:6px 0 4px}
-.hero p{margin:0;font-size:14px;color:#ffffffcc}
-.hero img{width:84px;border-radius:6px;box-shadow:0 10px 24px #0007}
-.seg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-radius:14px;background:light-dark(#e9e9f1,#1f2047)}
-.seg button{position:relative;z-index:1;min-height:40px;border:0;background:none;border-radius:10px;font-weight:600;font-size:14px;color:var(--soft);transition:color .2s}
-.seg button[aria-selected=true]{color:var(--ink)}
-.seg .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:10px;background:var(--card);box-shadow:0 1px 3px #0002;transform:translateX(calc(var(--n)*100%));transition:transform .3s cubic-bezier(.3,.8,.3,1)}
-.jmap{display:flex;align-items:flex-start;overflow-x:auto;margin:16px -16px 2px;padding:2px 16px 8px;scrollbar-width:none}
-.jn{flex:none;width:80px;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none}
-.jn .jd{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 15px Inter,sans-serif;background:var(--card);border:1.5px solid var(--line);color:var(--soft)}
-.jn.done .jd{background:color-mix(in srgb,var(--c) 14%,var(--card));border-color:transparent;color:var(--c)}
-.jn.cur .jd{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 20%,transparent)}
-.jn b{font-size:12.5px;font-weight:600;margin-top:8px;line-height:1.15}.jn small{font-size:11px;color:var(--soft);line-height:1.25;margin-top:2px}
-.jn.cur b{color:var(--ink)}
-.jl{flex:none;width:10px;height:1.5px;margin-top:19px;background:var(--line)}
-.up{position:relative;margin:8px 0 0;padding:18px 18px 18px 22px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);overflow:hidden}
-.up::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
-.up .k{font-size:12.5px;font-weight:600;color:var(--soft)}
-.up b{display:block;font:800 26px/1.08 "Barlow Condensed",sans-serif;margin:4px 0 12px;color:var(--ink)}
-.up .count{margin:-6px 0 14px;font-size:13.5px;color:var(--soft)}.up .count strong{font:800 30px "Barlow Condensed",sans-serif;color:var(--ink);margin-right:4px}
-.resume{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:12px 16px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);text-decoration:none;font-size:14px}.resume b{color:var(--orange);white-space:nowrap}
-.ask{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:48px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:none;color:var(--soft);font-weight:500}
-.sh{font-size:24px;margin:22px 0 10px}
-.lat{display:block;margin-bottom:10px;padding:12px 14px;border-radius:12px;text-decoration:none;background:light-dark(#fff4ee,#2a1a1a);border:1px solid light-dark(#ffd9c8,#5a2b1d)}
-.lat .bk{font-size:12px;font-weight:600;color:var(--orange)}.lat b{display:block;font-size:15px;margin-top:2px}
-.spaces{display:grid;gap:8px}
-.space{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);text-decoration:none;transition:border-color .15s,transform .15s}
-.space:hover{border-color:color-mix(in srgb,var(--c) 45%,var(--line))}.space:active{transform:scale(.99)}
-.space .si{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--c)}
-:root[data-theme=dark] .space .si{color:color-mix(in srgb,var(--c) 55%,#fff)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .space .si{color:color-mix(in srgb,var(--c) 55%,#fff)}}
-.space .st{flex:1;display:flex;flex-direction:column}.space b{font-size:15.5px;font-weight:600}.space small{font-size:13px;color:var(--soft)}
-.space .chev{color:var(--soft);flex:none}
-.foot{text-align:center;margin-top:22px}
-/* studio tiles calmer */
-.tile{-webkit-mask:none;mask:none;border-radius:var(--r);min-height:112px;font-size:24px}
+.btn:disabled{opacity:.55}
+.now .btn,.now a.btn{background:transparent;border-color:#ffffff59;color:#fff}
+.note{border-left:2px solid var(--rule);color:var(--soft);font-size:13.5px}
+label.f{font-weight:600;font-size:14px;margin:16px 0 6px}
+input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{border-radius:10px;background:var(--sheet);border:1.5px solid var(--rule);font-size:16px}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--ink)}
+.links a{border:0;padding:0;margin-right:14px;background:none;border-radius:0;font-weight:600;font-size:14px;color:var(--dc);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+:root[data-theme=dark] .links a{color:var(--ink)}
+.muted{font-size:14px;color:var(--soft)}
+.phead{margin:4px 0 16px}.phead h1{font-size:44px;margin-bottom:6px}
+.h2s{font-size:28px;margin-bottom:12px}.h3s{font-size:21px;margin:22px 0 6px}
+/* the field */
+.field{margin:-16px -16px 0;padding:6px 20px 46px;background:var(--fd);color:#fff}
+.jt{display:flex;gap:20px;margin:0 0 26px;border-bottom:1px solid #ffffff2e;overflow-x:auto;scrollbar-width:none}
+.jt button{flex:none;min-height:46px;padding:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:#ffffffa6;font-weight:600;font-size:14.5px}
+.jt button[aria-selected=true]{color:#fff;border-bottom-color:var(--yellow)}
+.ftop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ftop p{margin:0;font-size:15px;color:#ffffffc7}
+.ftop img{width:58px;border-radius:4px;box-shadow:0 6px 16px #0006;transform:rotate(4deg);flex:none}
+.big{font-size:clamp(52px,16vw,78px);color:#fff;margin:6px 0 0;line-height:.9}
+.board{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;margin-top:24px;padding-top:18px;border-top:1px solid #ffffff3d}
+.clock{font:850 46px/0.9 Archivo,sans-serif;font-stretch:62%;color:var(--yellow);font-variant-numeric:tabular-nums}
+.board .state{margin:0;font-size:13.5px;color:#ffffffb3}
+.board b{display:block;font-size:20px;font-weight:650;line-height:1.25;margin-top:2px}
+.acts{margin:10px 0 0}.acts a{color:#fff;font-weight:600;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;margin-right:16px}
+.then{margin:16px 0 0;font-size:14.5px;color:#ffffffbf}.then strong{color:#fff;font-weight:600}
+.count{font:850 clamp(84px,26vw,120px)/.85 Archivo,sans-serif;font-stretch:62%;color:var(--yellow);margin-top:4px}
+.fbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.fbtns .btn{background:#fff;border-color:#fff;color:var(--fd)}
+.fbtns .btn.out{background:transparent;color:#fff;border-color:#ffffff66}
+/* perforated stamps */
+.stamps{display:flex;gap:10px;overflow-x:auto;margin:-30px -16px 0;padding:0 16px 8px;scrollbar-width:none}
+.st{--r:4px;flex:none;width:78px;height:96px;padding:9px;background:var(--sheet);text-decoration:none;color:var(--ink);
+  -webkit-mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));
+  mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));
+  filter:drop-shadow(0 2px 3px #0002)}
+.st span{display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:6px 7px;border:1.5px solid var(--sc)}
+.st b{font:850 30px/1 Archivo,sans-serif;font-stretch:62%;color:var(--sc)}
+.st small{font-size:10.5px;line-height:1.2;font-weight:600;color:var(--soft)}
+.st.done span{background:var(--sc);border-color:var(--sc)}.st.done b,.st.done small{color:#fff}
+.st.today{transform:rotate(-4deg)}.st.today span{border-width:2.5px}
+.st.today.press{animation:press .5s cubic-bezier(.2,.9,.3,1.2) .15s both}
+@keyframes press{from{transform:rotate(-12deg) scale(1.5);opacity:0}}
+.st.pick span{outline:2px solid var(--ink);outline-offset:-6px}
+:root[data-theme=dark] .st:not(.done) span{border-color:color-mix(in srgb,var(--sc) 40%,#fff)}:root[data-theme=dark] .st:not(.done) b{color:color-mix(in srgb,var(--sc) 35%,#fff)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .st:not(.done) span{border-color:color-mix(in srgb,var(--sc) 40%,#fff)}:root:not([data-theme=light]) .st:not(.done) b{color:color-mix(in srgb,var(--sc) 35%,#fff)}}
+/* ask */
+.ask{display:flex;align-items:center;gap:10px;margin:18px 0 0;min-height:50px;padding:0 14px;border-radius:10px;background:var(--sheet);border:1.5px solid var(--rule);box-shadow:none;color:var(--soft);font-weight:500;text-decoration:none}
+.ask svg{color:var(--ink)}
+/* contents index, modelled on the guidebook's contents page */
+.index{margin-top:28px}
+.index h2{font-size:30px;margin:0 0 6px}
+.ix{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:14px;padding:14px 2px;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.ix:first-of-type{border-top:1.5px solid var(--ink)}
+.ix .nm{font-size:18px;font-weight:650;line-height:1.25}
+.ix .hint{font-size:13.5px;font-weight:600;color:var(--orange);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ix .ds{grid-column:1/-1;font-size:14px;color:var(--soft);margin-top:2px}
+.ix:active{background:light-dark(#eceef5,#1d1f47)}
+.lat{display:block;margin:18px 0 0;padding:12px 14px;border-left:3px solid var(--orange);background:var(--sheet);border-radius:0 10px 10px 0;text-decoration:none;color:var(--ink)}
+.lat small{display:block;font-size:13px;color:var(--soft)}.lat b{font-size:16px;font-weight:650}
+.resume{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--sheet);text-decoration:none;font-size:14.5px;color:var(--ink);border:0}.resume b{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.foot{text-align:center;margin-top:26px;font-size:13.5px}
+/* days screen */
+.dhead .big{font-size:clamp(46px,14vw,68px)}
+.sched li{grid-template-columns:4.4em minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.sched li:last-child{border-bottom:0}
+.sched .tm{font:850 22px/1.1 Archivo,sans-serif;font-stretch:62%;color:var(--ink);font-variant-numeric:tabular-nums}
+.sched b{font-weight:600;font-size:16px}
+.sched li.cur{position:relative;background:none;margin:0;padding:14px 0;border-radius:0}
+.sched li.cur::before{content:"";position:absolute;left:-20px;top:10px;bottom:10px;width:4px;background:var(--dc)}
+.sched li.cur .tm{color:var(--dc)}
+.sched .nowtag{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--dc)}
+.prev{font-size:13.5px}
+/* studio tiles: flat colour plates */
+.tile{-webkit-mask:none;mask:none;border-radius:12px;min-height:120px;font-family:Archivo,sans-serif;font-stretch:62%;font-weight:850;font-size:30px;box-shadow:none}
+.tile small{font-family:Archivo,sans-serif;font-stretch:100%;font-weight:500}
 /* tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px max(8px,calc(50% - 280px)) max(8px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
-.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:50px;justify-content:center;border-radius:12px;text-decoration:none;font-size:11px;font-weight:600;color:var(--soft)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 max(6px,calc(50% - 280px)) env(safe-area-inset-bottom);background:var(--sheet);border-top:1px solid var(--rule)}
+.tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px;justify-content:center;text-decoration:none;font-size:11.5px;font-weight:600;color:var(--soft)}
 .tabbar a svg{width:22px;height:22px}
-.tabbar a.on{color:var(--navy)}:root[data-theme=dark] .tabbar a.on{color:var(--yellow)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar a.on{color:var(--yellow)}}
-.toast{bottom:84px;border-radius:12px;font-size:14px}
-.tabs a{border-radius:12px;font-size:18px}
-.kpis div{border:1px solid var(--line);background:var(--card)}
-.kpis b{color:var(--ink)}
+.tabbar a.on{color:var(--ink)}.tabbar a.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:2.5px;background:var(--orange)}
+.toast{bottom:80px;border-radius:10px;font-size:14px;background:var(--ink);color:var(--sheet)}
+.kpis div{border:0;background:var(--paper);border-radius:10px}.kpis b{color:var(--ink);font-stretch:62%}
 /* alerts */
-.types{display:grid;gap:8px}
-.type{display:flex;flex-direction:column;padding:12px 14px 12px 44px;border-radius:12px;border:1px solid var(--line);position:relative;cursor:pointer}
-.type input{position:absolute;left:14px;top:15px;width:18px;height:18px;accent-color:var(--navy)}
-.type b{font-size:15px}.type small{font-size:13px;color:var(--soft)}
-.type:has(input:checked){border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
-.type.buzz:has(input:checked){border-color:#d1352b;box-shadow:0 0 0 1px #d1352b}
+.types{display:grid;gap:0;border-top:1px solid var(--rule)}
+.type{display:flex;flex-direction:column;padding:14px 4px 14px 36px;border-bottom:1px solid var(--rule);position:relative;cursor:pointer}
+.type input{position:absolute;left:4px;top:17px;width:18px;height:18px;accent-color:var(--ink)}
+.type b{font-size:16px;font-weight:650}.type small{font-size:13.5px;color:var(--soft)}
+.type:has(input:checked) b{color:var(--ink)}
+.type.buzz b{color:#c8322a}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.feed{display:grid;gap:10px}
-.al{padding:16px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
-.stamp .al{padding:14px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}.stamp .al:last-child{border-bottom:0}
-.al.new{border-color:color-mix(in srgb,var(--orange) 50%,var(--line))}
-.al header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.al .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:light-dark(#ececf4,#26275a);color:var(--ink)}
-.al.buzz .tag{background:#d1352b;color:#fff}.al.meeting .tag{background:var(--navy);color:#fff}
-.al h3{font:600 17px/1.3 Inter,sans-serif;margin:8px 0 2px}.al .meta{margin:0;font-weight:600;font-size:14px}.al p{margin:4px 0 0}
+.feed{display:grid;gap:0;background:var(--sheet);border-radius:14px;padding:0 16px}
+.al{padding:16px 0;border-bottom:1px solid var(--rule);background:none;border-radius:0}
+.feed .al:last-child,.stamp .al:last-child{border-bottom:0}
+.stamp .al{padding:14px 0}
+.al.new h3::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:8px;vertical-align:2px}
+.al header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.al .tag{font-size:13px;font-weight:700;padding:0;background:none;color:var(--ink)}
+.al.buzz .tag{color:#c8322a;background:none}.al.meeting .tag{color:var(--navy);background:none}
+:root[data-theme=dark] .al.meeting .tag{color:var(--yellow)}
+.al h3{font:650 18px/1.3 Archivo,sans-serif;font-stretch:100%;margin:6px 0 2px}.al .meta{margin:0;font-weight:600;font-size:14.5px}.al p{margin:4px 0 0}
 .al footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.done-pill{font-size:13px;font-weight:600;color:#1f8a43}
-.acks{display:flex;gap:12px;margin-top:8px;font-size:13.5px;font-weight:600}.acks .ok{color:#1f8a43}.acks .no{color:#c0392b}
-.who{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.who span{font-size:12.5px;padding:2px 8px;border-radius:6px;background:light-dark(#e8f6ec,#173322)}.who span.cant{background:light-dark(#fbe9e7,#3a1c1a)}.who span.seen{background:light-dark(#eef,#222)}
-.empty{display:flex;flex-direction:column;gap:4px;padding:28px 20px;text-align:center;border:1px dashed var(--line);border-radius:var(--r)}
-.bzm{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:#0b0c22e6;animation:in .2s ease}
-.bzm .bz{width:min(440px,100%);padding:26px 22px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 30px 60px #0009}
-.bzm.buzz .bz{border-top:6px solid #d1352b;animation:shake .5s 2}
-.bzm.meeting .bz{border-top:6px solid var(--navy)}
-@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-.bzm .bk{font-size:12.5px;font-weight:700;color:#d1352b;text-transform:uppercase;letter-spacing:.4px}.bzm.meeting .bk{color:var(--navy)}
+.done-pill{font-size:14px;font-weight:600;color:#1d7f3e}
+.acks{display:flex;gap:14px;margin-top:8px;font-size:14px;font-weight:600}.acks .ok{color:#1d7f3e}.acks .no{color:#b8322b}
+.who{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 0;font-size:13.5px;color:var(--soft)}.who span{padding:0;background:none}.who span.coming{color:var(--ink)}
+.empty{display:flex;flex-direction:column;gap:4px;padding:30px 8px;text-align:left}
+.bzm{position:fixed;inset:0;z-index:40;display:grid;align-items:end;padding:0;background:#0f1029cc;animation:in .18s ease}
+.bzm .bz{width:100%;max-width:560px;margin:0 auto;padding:26px 22px max(22px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--sheet);color:var(--ink)}
+.bzm.buzz{background:#c8322ae6}.bzm.buzz .bz{animation:shake .45s 2}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bzm .bk{font-size:14px;font-weight:700;color:#c8322a}.bzm.meeting .bk{color:var(--navy)}
 :root[data-theme=dark] .bzm.meeting .bk{color:var(--yellow)}
-.bzm h2{font-size:34px;margin:6px 0 12px}
-.bw{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:10px}
-.bw span{padding:10px 12px;border-radius:12px;background:light-dark(#f2f2f7,#20214a);font-weight:600}.bw small{display:block;font-size:11.5px;color:var(--soft);font-weight:600}
-.bf{font-size:13px;color:var(--soft);margin:10px 0 0}
+.bzm h2{font-size:44px;margin:6px 0 14px}
+.bw{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0;margin-bottom:8px;border-top:1px solid var(--rule)}
+.bw span{padding:10px 0;font-weight:650;font-size:17px;border-bottom:1px solid var(--rule)}.bw small{display:block;font-size:12.5px;color:var(--soft);font-weight:600}
+.bf{font-size:13.5px;color:var(--soft);margin:12px 0 0}
 .bb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
-.ban{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:35;width:min(528px,calc(100% - 20px));display:flex;flex-direction:column;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 16px 34px -12px #0006;text-decoration:none;animation:drop .3s cubic-bezier(.3,.8,.3,1);transition:opacity .4s,transform .4s}
+.ban{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:35;width:min(528px,calc(100% - 20px));display:flex;flex-direction:column;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--sheet);box-shadow:0 18px 40px -16px #0008;text-decoration:none;animation:drop .3s cubic-bezier(.3,.8,.3,1);transition:opacity .4s,transform .4s}
 .ban.out{opacity:0;transform:translate(-50%,-10px)}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-14px)}}
-.ban .bk{font-size:12px;font-weight:700;color:var(--orange)}.ban b{font-size:15px}.ban span:last-child{font-size:13.5px;color:var(--soft)}
-::view-transition-old(root){animation:.12s ease both vtout}::view-transition-new(root){animation:.2s ease both vtin}
-@keyframes vtout{to{opacity:0}}@keyframes vtin{from{opacity:0;transform:translateY(6px)}}
+.ban .bk{font-size:13px;font-weight:600;color:var(--yellow)}.ban b{font-size:16px}.ban span:last-child{font-size:14px;opacity:.8}
+::view-transition-old(root){animation:.1s ease both vtout}::view-transition-new(root){animation:.16s ease both vtin}
+@keyframes vtout{to{opacity:0}}@keyframes vtin{from{opacity:0}}
 </style>
 <script src="data.js"></script>
 <script>
@@ -346,23 +376,55 @@ function nextUp(j){
   const last=AL.items[0];
   return `<div class="up" style="--c:#272a6a"><span class="k">Organiser</span><b>Call people in seconds</b><p class="muted" style="margin:-6px 0 12px">Buzz staff to a room, call a meeting or post an announcement to every phone.${last?' Last sent: '+esc(last.title)+'.':''}</p><div class="row"><a class="btn solid" href="#organiser">Send an alert</a><a class="btn" href="#alerts">Alerts feed</a></div></div>`;
 }
+function stampsRow(kind,pick){
+  if(kind==='after'){let open=false;const lab=['Day 6','Week 1','10 Jan','Month 2','10 Mar','Month 6'];
+    return `<div class="stamps">${D.sap.steps.map((s,i)=>{const done=!!(S.sap[s.key]&&S.sap[s.key].at);let cls=done?'done':'';if(!done&&!open){cls='today press';open=true}
+      return `<a class="st ${cls}" href="#sap-${s.key}" style="--sc:#8a1626" aria-label="${esc(s.label+': '+s.title)}"><span><b>${i+1}</b><small>${lab[i]}</small></span></a>`}).join('')}</div>`;}
+  const c=clock();
+  return `<div class="stamps">${D.days.map((d,i)=>{const cls=d.n<c.day?'done':d.n===c.day?'today'+(kind==='conf'?' press':''):'';
+    return `<a class="st ${cls} ${pick===d.n?'pick':''}" href="#day-${d.n}" style="--sc:${d.deep}" aria-label="Day ${d.n}: ${esc(d.theme)}"><span><b>${d.n}</b><small>${SHORT[i]}</small></span></a>`}).join('')}</div>`;
+}
+function fieldFor(j){
+  const tabs=`<div class="jt" role="tablist">${Object.entries({conf:'During YLC',after:'After YLC',org:'Organiser'}).map(([k,v])=>`<button role="tab" aria-selected="${k===j}" data-j="${k}">${v}</button>`).join('')}</div>`;
+  if(j==='after'){
+    const s=D.sap.steps.find(s=>!(S.sap[s.key]&&S.sap[s.key].at));
+    if(!s)return `<section class="field" style="--fd:#1d6b3a">${tabs}<h1 class="big">Six months, done.</h1><p class="then">Every step of your Social Action Project is complete.</p></section>`;
+    const due=s.due?D.sap.due[s.due]:D.sap.due.initial;const n=Math.max(daysTo(due),0);
+    const dl=new Date(due+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+    return `<section class="field" style="--fd:#6e1020">${tabs}<div class="ftop"><p>Your Social Action Project</p></div>
+      <div class="count">${n}</div><p class="then"><strong>days until ${s.due?'your '+esc(s.title.toLowerCase()):'the initial report'}</strong>, due ${dl}</p>
+      <div class="board"><span class="clock">${esc(s.label)}</span><div><p class="state">Your next step</p><b>${esc(s.title)}</b></div></div>
+      <div class="fbtns"><a class="btn" href="#sap-${s.key}">Start this step</a><a class="btn out" href="#sap">See all six steps</a></div></section>`;
+  }
+  if(j==='org'){
+    const last=AL.items[0];
+    return `<section class="field" style="--fd:#191b4d">${tabs}<div class="ftop"><p>Organiser tools</p></div><h1 class="big">Call anyone, anywhere in the venue.</h1>
+      ${last?`<p class="then">Last sent ${ago(last.at)}: <strong>${esc(last.title)}</strong></p>`:''}
+      <div class="fbtns"><a class="btn" href="#organiser">Send a buzz or announcement</a><a class="btn out" href="#alerts">Alerts feed</a></div></section>`;
+  }
+  const c=clock(),day=dayOf(c.day),{cur,nx}=nowNext(day,c.m);const i=cur>=0?cur:nx;
+  let board='';
+  if(i>=0){const s=day.sessions[i],o=s[3]||{};const n2=cur>=0&&nx>=0?day.sessions[nx]:null;
+    const acts=[o.activity?`<a href="#${o.activity}">Play ${ACT[o.activity]}</a>`:'',o.page?`<a href="#page-${o.page}">Diary page ${pp(o.page)}</a>`:'',o.pause?`<a href="#form-pause-${o.page}">Pause corner</a>`:''].join('');
+    board=`<div class="board"><span class="clock">${fmt(s[0])}</span><div><p class="state">${cur>=0?(s[1]?'Now, until '+fmt(s[1]):'Now'):'Next'}</p><b>${esc(s[2])}</b>${acts?`<p class="acts">${acts}</p>`:''}</div></div>
+      ${n2?`<p class="then">Then at ${fmt(n2[0])}: <strong>${esc(n2[2])}</strong></p>`:''}`}
+  return `<section class="field" style="--fd:${day.deep}">${tabs}<div class="ftop"><p>Day ${day.n} of 6</p><img src="cover.webp" alt="YLC 2026 Leadership Guidebook cover"></div>
+    <h1 class="big">${esc(day.theme)}</h1>${board}</section>`;
+}
 function home(){
   setDay(null);T.textContent='YLC FWD Pocket';
-  const j=S.journey||'conf',J=JOURNEYS[j];
-  const back=S.prev&&S.prev!=='#home'?`<a class="resume" href="${esc(S.prev)}"><span>Pick up where you left off</span><b>Return ›</b></a>`:'';
-  app.innerHTML=`<section class="hero">
-      <div class="hx"><span class="kick">25th Young Leaders Conference · Silver Jubilee</span><h1>YLC FWD Pocket</h1><p>Your guidebook, your day, your next step.</p></div>
-      <img src="cover.webp" alt="YLC 2026 Leadership Guidebook cover: Silver Jubilee, Freedom with Discipline">
-    </section>
-    <div class="seg" role="tablist" style="--n:${Object.keys(JOURNEYS).indexOf(j)}">${Object.entries(JOURNEYS).map(([k,v])=>`<button role="tab" aria-selected="${k===j}" data-j="${k}">${v.label}</button>`).join('')}<span class="pill"></span></div>
-    <div class="jmap" aria-label="${J.label} journey">${journeyMap(j)}</div>
-    ${nextUp(j)}${back}
-    <a class="ask" href="#ask"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Ask YLC: sessions, pages, times…</span></a>
-    <h2 class="sh">Your spaces</h2>${latestAlert()}
-    <nav class="spaces">${J.order.map((k,i)=>{const t=SPACES[k];return `<a class="space" style="--c:${t[2]}" href="#${k}"><span class="si">${ico(k)}</span><span class="st"><b>${t[0]}</b><small>${t[1]}</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>`}).join('')}</nav>
-    <p class="muted foot">Demo version · <a href="#organiser">Organiser tools</a> · <a href="#profile">Your profile</a></p>`;
-  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.journey=b.dataset.j;save();const go=()=>home();document.startViewTransition?document.startViewTransition(go):go()});
-  const cur=app.querySelector('.jn.cur');if(cur)cur.scrollIntoView({inline:'center',block:'nearest'});
+  const j=S.journey||'conf',J=JOURNEYS[j];const c=clock();
+  const saved=Object.values(S.entries).filter(e=>e.v&&e.v.some(x=>x.trim())).length;
+  const nxt=D.sap.steps.find(s=>!(S.sap[s.key]&&S.sap[s.key].at));
+  const HINT={days:'Day '+c.day,studio:'3 activities',guide:'162 pages',reflections:saved?saved+' saved':'',sap:nxt?'Next: '+nxt.label:'Complete',beyond:'',programmes:S.eoi?'Interest sent':'4 programmes'};
+  const back=S.prev&&S.prev!=='#home'?`<a class="resume" href="${esc(S.prev)}"><span>Continue where you left off</span><b>Return</b></a>`:'';
+  app.innerHTML=`${fieldFor(j)}${j==='org'?'':stampsRow(j)}
+    ${latestAlert()}${back}
+    <a class="ask" href="#ask"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Ask YLC about sessions, pages and dates</span></a>
+    <section class="index"><h2>Contents</h2>${J.order.map(k=>{const t=SPACES[k];return `<a class="ix" href="#${k}"><span class="nm">${t[0]}</span><span class="hint">${HINT[k]||''}</span><span class="ds">${t[1]}</span></a>`}).join('')}</section>
+    <p class="muted foot">Demo version. <a href="#profile">Your profile</a></p>`;
+  document.querySelectorAll('.jt button').forEach(b=>b.onclick=()=>{S.journey=b.dataset.j;save();home()});
+  const t=app.querySelector('.st.today');if(t)t.scrollIntoView({inline:'center',block:'nearest'});
 }
 
 // ---------- Conference days ----------
@@ -385,18 +447,17 @@ function sessLinks(s){
   return l.length?`<div class="links">${l.join('')}</div>`:'';
 }
 function days(n){
-  const c=clock();n=n||c.day;const day=dayOf(n);setDay(day);T.textContent='Day '+n+' · '+day.theme;
+  const c=clock();n=n||c.day;const day=dayOf(n);setDay(day);T.textContent='Day '+n;
   const {cur,nx}=c.day===n?nowNext(day,c.m):{cur:-1,nx:-1};
-  const card=(i,lbl)=>{const s=day.sessions[i];return `<div class="lbl">${lbl} · ${fmt(s[0])}${s[1]?'–'+fmt(s[1]):' onwards'}</div><h3>${esc(s[2])}</h3><div class="muted" style="color:#ffffffcc">Venue: to be confirmed by organisers</div>${sessLinks(s)}`};
-  const now=cur>=0||nx>=0?stamp(`${cur>=0?card(cur,'Now'):''}${cur>=0&&nx>=0?'<hr style="border:0;border-top:1px dashed #fff6;margin:14px 0">':''}${nx>=0?card(nx,'Next'):''}
-    <div class="row" style="margin-top:14px"><a class="btn" style="color:#fff" href="#help">I need help</a><a class="btn" style="color:#fff" href="#page-${day.schedule}">Printed agenda</a></div>`,'now'):'';
-  app.innerHTML=`<nav class="tabs">${D.days.map(d=>`<a href="#day-${d.n}" style="background:${d.deep}" class="${d.n===n?'on':''}">Day ${d.n}</a>`).join('')}</nav>
-  ${now}
-  ${stamp(`<h2 style="color:var(--dc)">Day ${n}: ${esc(day.theme)}</h2><p class="muted">Day champ: ${esc(day.champ)} · <a href="#page-${day.opener}">Opening page</a></p>
-    <ul class="sched">${day.sessions.map((s,i)=>`<li class="${i===cur?'cur':''}"><span class="tm">${fmt(s[0])}</span><div><b>${esc(s[2])}</b>${sessLinks(s)}</div></li>`).join('')}</ul>
-    <div class="links" style="margin-top:12px"><a href="#form-log-${day.log}">Daily log</a><a href="#form-notes-${day.notes[0]}">Daily notes</a></div>`)}
-  ${stamp(`<div class="prev"><b>Preview as</b><select id="pd">${D.days.map(d=>`<option ${d.n===c.day?'selected':''}>${d.n}</option>`).join('')}</select><input type="time" id="pt" value="${String(Math.floor(c.m/60)%24).padStart(2,'0')}:${String(c.m%60).padStart(2,'0')}"><button class="btn" id="pgo">Set</button><button class="btn" id="pclr">Live time</button></div>
-    <p class="note">Conference dates aren't confirmed yet, so this demo treats today as Day 1. Use Preview to see any day and time. The agenda is stored on the phone and works without signal.</p>`)}`;
+  let board='';const i=cur>=0?cur:nx;
+  if(i>=0){const s=day.sessions[i];board=`<div class="board"><span class="clock">${fmt(s[0])}</span><div><p class="state">${cur>=0?(s[1]?'Now, until '+fmt(s[1]):'Now'):'Next'}</p><b>${esc(s[2])}</b><p class="state" style="margin-top:4px">Venue to be confirmed</p></div></div>`}
+  app.innerHTML=`<section class="field dhead" style="--fd:${day.deep}"><div class="ftop"><p>Day ${n} of 6, with day champ ${esc(day.champ)}</p></div><h1 class="big">${esc(day.theme)}</h1>${board}
+    <div class="fbtns"><a class="btn out" href="#help">I need help</a><a class="btn out" href="#page-${day.schedule}">Printed agenda</a></div></section>
+    ${stampsRow('days',n)}
+    ${stamp(`<ul class="sched">${day.sessions.map((s,k)=>`<li class="${k===cur?'cur':''}"><span class="tm">${fmt(s[0])}</span><div><b>${esc(s[2])}</b>${k===cur?'<span class="nowtag">Now</span>':''}${sessLinks(s)}</div></li>`).join('')}</ul>
+    <p class="links" style="margin-top:14px"><a href="#form-log-${day.log}">Write today's log</a><a href="#form-notes-${day.notes[0]}">Daily notes</a><a href="#page-${day.opener}">Opening page</a></p>`)}
+    <details class="stamp"><summary class="muted">Preview another day and time</summary><div class="prev" style="margin-top:12px"><select id="pd" aria-label="Day">${D.days.map(d=>`<option ${d.n===c.day?'selected':''}>${d.n}</option>`).join('')}</select><input type="time" id="pt" aria-label="Time" value="${String(Math.floor(c.m/60)%24).padStart(2,'0')}:${String(c.m%60).padStart(2,'0')}"><button class="btn" id="pgo">Preview</button><button class="btn" id="pclr">Use live time</button></div>
+    <p class="note">Conference dates aren't confirmed yet, so the demo treats today as Day 1. The agenda is stored on the phone and works without signal.</p></details>`;
   document.getElementById('pgo').onclick=()=>{S.preview={day:+pd.value,time:pt.value};save();days(+pd.value)};
   document.getElementById('pclr').onclick=()=>{delete S.preview;save();days()};
 }
@@ -628,10 +689,10 @@ function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)
 function showBuzz(a){
   document.querySelector('.bzm')?.remove();
   const el=document.createElement('div');el.className='bzm '+a.type;el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');
-  el.innerHTML=`<div class="bz"><span class="bk">${a.type==='buzz'?'Buzz':'Meeting call'} · ${esc(AUD[a.audience])}</span><h2>${esc(a.title)}</h2>
+  el.innerHTML=`<div class="bz"><span class="bk">${a.type==='buzz'?'Buzz':'Meeting call'} for ${esc(AUD[a.audience]).toLowerCase()}</span><h2>${esc(a.title)}</h2>
     ${a.place||a.time?`<div class="bw">${a.place?`<span><small>Where</small>${esc(a.place)}</span>`:''}${a.time?`<span><small>When</small>${esc(a.time)}</span>`:''}</div>`:''}
-    ${a.body?`<p>${esc(a.body)}</p>`:''}<p class="bf">From ${esc(a.from)} · ${ago(a.at)}</p>
-    <div class="bb"><button class="btn solid" data-s="coming">On my way</button><button class="btn" data-s="cant">Can’t make it</button></div></div>`;
+    ${a.body?`<p>${esc(a.body)}</p>`:''}<p class="bf">From ${esc(a.from)}, ${ago(a.at)}</p>
+    <div class="bb"><button class="btn signal" data-s="coming">On my way</button><button class="btn" data-s="cant">Can’t make it</button></div></div>`;
   document.body.appendChild(el);
   if(a.type==='buzz'){try{navigator.vibrate&&navigator.vibrate([400,150,400,150,600])}catch(e){}beep()}
   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ack(a,b.dataset.s);el.remove()});
@@ -654,7 +715,7 @@ async function ack(a,status){
 }
 function latestAlert(){
   const a=AL.items.filter(forMe)[0];if(!a)return '';
-  return `<a class="lat ${a.type}" href="#alerts"><span class="bk">${TYPE[a.type][0]} · ${ago(a.at)}</span><b>${esc(a.title)}</b></a>`;
+  return `<a class="lat ${a.type}" href="#alerts"><small>${TYPE[a.type][0]}, ${ago(a.at)}</small><b>${esc(a.title)}</b></a>`;
 }
 function alerts(){
   setDay(null);T.textContent='Alerts';
@@ -662,7 +723,7 @@ function alerts(){
   app.innerHTML=`<div class="phead"><h1>Alerts</h1><p class="muted">Buzzes, meeting calls and announcements from the organisers.${AL.live===false?' Offline: showing alerts on this device only.':''}</p></div>
   ${S.me?'':`<a class="resume" href="#profile"><span>Add your name and role so you get the right alerts</span><b>Set up ›</b></a>`}
   <div class="feed">${mine.length?mine.map(a=>{const st=(S.acked||{})[a.id];const unseen=!S.seen.includes(a.id);
-    return `<article class="al ${a.type} ${unseen?'new':''}"><header><span class="tag">${TYPE[a.type][0]}</span><span class="muted">${ago(a.at)} · ${esc(AUD[a.audience])}</span></header>
+    return `<article class="al ${a.type} ${unseen?'new':''}"><header><span class="tag">${TYPE[a.type][0]}</span><span class="muted">${ago(a.at)}, to ${esc(AUD[a.audience]).toLowerCase()}</span></header>
       <h3>${esc(a.title)}</h3>${a.place||a.time?`<p class="meta">${a.place?esc(a.place):''}${a.place&&a.time?' · ':''}${a.time?esc(a.time):''}</p>`:''}${a.body?`<p>${esc(a.body)}</p>`:''}
       <footer>${a.type==='announce'?(unseen?`<button class="btn" data-a="${a.id}" data-s="seen">Mark as read</button>`:'<span class="muted">Read</span>'):st?`<span class="done-pill">${st==='coming'?'You replied: on my way':'You replied: can’t make it'}</span>`:`<button class="btn solid" data-a="${a.id}" data-s="coming">On my way</button><button class="btn" data-a="${a.id}" data-s="cant">Can’t make it</button>`}</footer></article>`}).join(''):'<div class="empty"><b>No alerts yet</b><span class="muted">When organisers send a buzz, meeting call or announcement, it appears here and on your screen.</span></div>'}</div>`;
   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ack(AL.items.find(x=>x.id===b.dataset.a),b.dataset.s));
@@ -691,7 +752,7 @@ async function organiser(){
     <label class="f" for="ab">Message (optional)</label><textarea id="ab" maxlength="500"></textarea>
     <label class="f" for="aa">Send to</label><select id="aa">${Object.entries(AUD).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
     <label class="f" for="apin">Organiser PIN</label><input type="text" id="apin" inputmode="numeric" autocomplete="off" value="${esc(S.pin||'')}">
-    <p class="row" style="margin-top:16px"><button class="btn solid" id="send">Send alert</button><span class="muted" id="sst"></span></p></form>`)+
+    <p class="row" style="margin-top:16px"><button class="btn signal" id="send">Send alert</button><span class="muted" id="sst"></span></p></form>`)+
   `<section class="stamp"><h2 class="h2s">Sent alerts</h2><div id="sent"><p class="muted">Loading…</p></div></section>`+
   stamp(`<h2 class="h2s">At a glance</h2><div class="kpis"><div><b>${S.help.length}</b>Help requests</div><div><b>${reps.length}</b>Reports in</div><div><b>${S.eoi?S.eoi.sel.length:0}</b>Programme picks</div></div>
     <h3 class="h3s">Help requests</h3>${S.help.length?S.help.map(h=>`<div class="entry"><b>${esc(h.k)}</b><span class="muted">${esc(h.at)}${h.n?' · '+esc(h.n):''}</span></div>`).join(''):'<p class="muted">None yet.</p>'}
@@ -718,7 +779,7 @@ async function sentList(){
   if(AL.live){try{const r=await fetch(API+'?kind=acks&ids='+items.map(a=>a.id).join(',')+'&t='+Date.now());acks=(await r.json()).acks||{}}catch(e){}}
   else{try{acks=JSON.parse(localStorage.getItem('ylc-acks-local')||'{}')}catch(e){}}
   box.innerHTML=items.map(a=>{const l=acks[a.id]||[];const c=l.filter(x=>x.status==='coming'),n=l.filter(x=>x.status==='cant');
-    return `<article class="al ${a.type}"><header><span class="tag">${TYPE[a.type][0]}</span><span class="muted">${ago(a.at)} · ${esc(AUD[a.audience])}</span></header><h3>${esc(a.title)}</h3>${a.place||a.time?`<p class="meta">${esc([a.place,a.time].filter(Boolean).join(' · '))}</p>`:''}
+    return `<article class="al ${a.type}"><header><span class="tag">${TYPE[a.type][0]}</span><span class="muted">${ago(a.at)}, to ${esc(AUD[a.audience]).toLowerCase()}</span></header><h3>${esc(a.title)}</h3>${a.place||a.time?`<p class="meta">${esc([a.place,a.time].filter(Boolean).join(' · '))}</p>`:''}
     ${a.type==='announce'?`<p class="muted">${l.length} read</p>`:`<div class="acks"><span class="ok">${c.length} on the way</span><span class="no">${n.length} can’t make it</span></div>${l.length?`<p class="who">${l.slice(0,12).map(x=>`<span class="${x.status}">${esc(x.name||'Someone')}</span>`).join('')}</p>`:''}`}</article>`}).join('');
 }
 setInterval(()=>{if(document.visibilityState==='visible')pull().then(()=>{if(location.hash==='#organiser')sentList();if(location.hash==='#alerts')alerts()})},8000);
