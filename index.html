@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YLC FWD Pocket</title>
+<meta name="claude:search" content="A phone-first companion app prototype for a six-day youth leadership conference. Participants see the current and next session, flip through the printed guidebook page by page, play paired activities, save private reflections, plan a six-month social action project and register interest in follow-on programmes. Styled like a postage-stamp passport diary with bold day colours.">
+<meta name="theme-color" content="#272a6a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YLC Pocket">
+<meta property="og:title" content="YLC FWD Pocket">
+<meta property="og:description" content="Your guidebook, your day, your next step. The companion app for the 25th Young Leaders Conference.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bold, warm, youthful; a pocket diary you carry around the conference.
+   IDEA: the YLC Leadership Guidebook itself, a passport of stamps; every screen is a stamp.
+   PICTURE: the real guidebook cover on the title screen; real printed pages inside.
+   COLOUR and TYPE: navy #272a6a ground, orange #f15822, yellow #ffd84a, each day in its printed colour; Barlow Condensed (the diary's condensed caps) + Montserrat.
+   LAYOUT: one 560px phone column; sticky bar with Home and social icons on every screen. */
+:root{color-scheme:light dark;--navy:#272a6a;--orange:#f15822;--yellow:#ffd84a;--bg:light-dark(#f4f1ea,#14142e);--card:light-dark(#fff,#1f2047);--ink:light-dark(#1b1d45,#eef0ff);--soft:light-dark(#5b5e86,#b5b8de);--line:light-dark(#dcd8cc,#34366a);--dc:var(--navy);--dd:var(--navy)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cap{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:44px}h2{font-size:34px}h3{font-size:24px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--navy);color:#fff}
+.bar .t{flex:1;font:800 22px "Barlow Condensed",sans-serif;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:#fff;text-decoration:none}
+.ib:hover{background:#ffffff1f}.ib svg{width:24px;height:24px}
+.ib.home{background:var(--yellow);color:var(--navy)}
+main{max-width:560px;margin:0 auto;padding:16px 14px 80px}
+.stamp{background:var(--card);padding:22px 18px;border-radius:6px;-webkit-mask:radial-gradient(circle 6px at 50% 0,#0000 97%,#000) 0 0/18px 51% repeat-x,radial-gradient(circle 6px at 50% 100%,#0000 97%,#000) 0 100%/18px 51% repeat-x;mask:radial-gradient(circle 6px at 50% 0,#0000 97%,#000) 0 0/18px 51% repeat-x,radial-gradient(circle 6px at 50% 100%,#0000 97%,#000) 0 100%/18px 51% repeat-x;margin-bottom:14px}
+.band{background:var(--dd);color:#fff}
+.muted{color:var(--soft);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid currentColor;background:transparent;font-weight:700;text-decoration:none}
+.btn.solid{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.y{background:var(--yellow);border-color:var(--yellow);color:var(--navy)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}label.row{flex-wrap:nowrap}label.row input{flex:none}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;background:#ffffff26;font-size:13px;font-weight:600}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+textarea{min-height:88px;resize:vertical}
+.note{font-size:13px;color:var(--soft);border-left:3px solid var(--orange);padding-left:8px;margin-top:10px}
+.fade{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+</style>
+<header class="bar">
+  <a class="ib home" href="#home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg></a>
+  <button class="ib" id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span class="t" id="title">YLC FWD Pocket</span>
+  <a class="ib" id="ig" href="https://www.instagram.com/ylc_sol/" aria-label="Instagram @ylc_sol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg></a>
+  <a class="ib" id="yt" href="https://www.youtube.com/@SchoolofLeadershipPk" aria-label="YouTube @SchoolofLeadershipPk"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4.5" fill="currentColor"/><path d="M10 9v6l5-3z" fill="var(--navy)"/></svg></a>
+</header>
+<main id="app"><p class="muted">Loading your pocket diary…</p></main>
+
+<style>
+/* title screen */
+.cover{position:relative;margin:-16px -14px 0;background:var(--navy);padding:14px 14px 22px}
+.cover img{display:block;width:min(70%,300px);margin:4px auto 0;border-radius:6px;box-shadow:0 18px 40px #0007;animation:tilt .9s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes tilt{from{transform:rotate(-8deg) scale(.85);opacity:0}}
+.cover h1{color:var(--yellow);text-align:center;font-size:52px;margin-top:16px}
+.cover p{color:#fff;text-align:center;margin:4px 0 0;font-size:15px}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.tile{display:flex;flex-direction:column;justify-content:flex-end;min-height:108px;padding:16px 14px;border:0;border-radius:6px;color:#fff;text-decoration:none;text-align:left;font:800 25px/1 "Barlow Condensed",sans-serif;-webkit-mask:radial-gradient(circle 5px at 50% 0,#0000 97%,#000) 0 0/14px 51% repeat-x,radial-gradient(circle 5px at 50% 100%,#0000 97%,#000) 0 100%/14px 51% repeat-x;mask:radial-gradient(circle 5px at 50% 0,#0000 97%,#000) 0 0/14px 51% repeat-x,radial-gradient(circle 5px at 50% 100%,#0000 97%,#000) 0 100%/14px 51% repeat-x;transition:transform .15s}
+.tile:active{transform:scale(.97)}
+.tile small{font:500 13px/1.3 Montserrat,sans-serif;opacity:.9;margin-top:6px}
+.tile.wide{grid-column:1/-1;min-height:84px}
+.nowstrip{display:block;margin-top:14px;padding:14px 16px;border-radius:12px;color:#fff;text-decoration:none;box-shadow:0 6px 18px #0002}
+.nowstrip .lbl{display:block;font:700 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--yellow)}
+.nowstrip b{display:block;font:800 24px/1.1 "Barlow Condensed",sans-serif;margin:3px 0 6px}
+.nowstrip .go{font-size:13px;font-weight:600;opacity:.9}
+.ask{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:50px;padding:0 16px;border-radius:999px;background:var(--card);border:2px solid var(--line);color:var(--soft);text-decoration:none;font-weight:600}
+.ask svg{color:var(--orange);flex:none}
+.res{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.res small{display:block;color:var(--soft);font-size:13px}
+.res mark{background:color-mix(in srgb,var(--yellow) 70%,transparent);color:inherit;border-radius:3px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.kpis div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.kpis b{display:block;font:800 30px "Barlow Condensed",sans-serif;color:var(--orange)}
+.zoom{position:fixed;inset:0;z-index:30;background:#000e;overflow:auto;display:none}
+.zoom.on{display:block}.zoom img{width:200%;max-width:none;display:block}
+.zoom button{position:fixed;top:12px;right:12px;z-index:31}
+.resume{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+/* days */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.tabs a{flex:none;min-width:58px;min-height:44px;display:grid;place-items:center;padding:4px 12px;border-radius:10px;text-decoration:none;font:800 20px "Barlow Condensed",sans-serif;color:#fff;opacity:.55}
+.tabs a.on{opacity:1;box-shadow:0 0 0 3px var(--yellow) inset}
+.now{background:var(--dd);color:#fff}
+.now .lbl{font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--yellow);letter-spacing:.5px}
+.now h3{font-size:28px;margin:2px 0 6px}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.sched .tm{font:700 17px "Barlow Condensed",sans-serif;white-space:nowrap;color:var(--dc)}
+.sched li.cur{background:color-mix(in srgb,var(--dc) 14%,transparent);margin:0 -8px;padding:10px 8px;border-radius:8px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.links a{font-size:13px;font-weight:700;color:var(--dc);text-decoration:none;border:1.5px solid var(--dc);border-radius:999px;padding:3px 10px}
+.prev{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.prev select,.prev input{width:auto;min-height:36px;padding:4px 8px}
+</style>
+
+<style>
+/* guidebook */
+.toc a{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:600}
+.toc a span:last-child{color:var(--soft);white-space:nowrap;font-size:14px}
+.viewer{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -14px;padding:0 14px 6px;scrollbar-width:none}
+.viewer figure{flex:0 0 100%;scroll-snap-align:center;margin:0}
+.viewer img{width:100%;aspect-ratio:720/1047;display:block;border-radius:6px;background:var(--line);box-shadow:0 8px 24px #0002}
+.vnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.vnav b{font:800 22px "Barlow Condensed",sans-serif}
+/* studio */
+.card3{perspective:900px;margin:10px 0}
+.flip{position:relative;min-height:230px;transition:transform .6s;transform-style:preserve-3d}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:22px;border-radius:14px;backface-visibility:hidden;color:#fff;font:700 24px/1.2 "Barlow Condensed",sans-serif}
+.face small{font:600 12px Montserrat,sans-serif;text-transform:uppercase;opacity:.8;margin-bottom:8px}
+.face.a{background:#0f4a2c}.face.b{background:var(--orange);transform:rotateY(180deg)}
+.pass{text-align:center;padding:30px 10px}
+.pass .big{font:800 40px "Barlow Condensed",sans-serif;color:var(--orange)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{min-height:64px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:700}
+.opt.on{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,var(--card))}
+.rings{position:relative;aspect-ratio:1;max-width:300px;margin:10px auto}
+.rings div{position:absolute;border-radius:50%;display:grid;place-items:start center;padding-top:10%;font:800 16px "Barlow Condensed",sans-serif;border:3px solid var(--navy);color:var(--navy)}
+:root[data-theme=dark] .rings div{border-color:#aab;color:#dde}
+.rings .o{inset:0}.rings .i{inset:22%;background:color-mix(in srgb,var(--yellow) 35%,transparent)}
+.dot{position:absolute;width:28px;height:28px;border-radius:50%;background:var(--orange);transform:translate(-50%,-50%);transition:all .5s}
+/* lists */
+.entry{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.entry b{display:block}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{position:relative;padding:0 0 18px 46px}
+.steps li::before{content:"";position:absolute;left:17px;top:30px;bottom:0;width:2px;background:var(--line)}
+.steps li:last-child::before{display:none}
+.steps .k{position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--line);font:800 14px "Barlow Condensed",sans-serif}
+.steps li.done .k{background:#2fb44a;color:#fff}.steps li.open .k{background:var(--orange);color:#fff}
+.steps a{text-decoration:none}
+.prog{border:2px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:block;cursor:pointer}
+.prog.on{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 10%,var(--card))}
+.prog input{width:22px;height:22px;accent-color:var(--orange);float:right}
+.receipt{border:2px dashed var(--orange);border-radius:12px;padding:14px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;box-shadow:0 8px 24px #0005;z-index:20}
+</style>
+
+<script src="data.js"></script>
+<script>
+{
+const D=window.YLC, app=document.getElementById('app'), T=document.getElementById('title');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='ylc-pocket-v1';
+let S={entries:{},sap:{},eoi:null,dreams:[],help:[],prev:null,hist:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)};
+const pp=n=>n-2; // printed page
+const fmt=t=>t?t.slice(0,2)+':'+t.slice(2):'';
+const mins=t=>+t.slice(0,2)*60+ +t.slice(2);
+const dayOf=n=>D.days[n-1];
+const setDay=d=>{document.documentElement.style.setProperty('--dc',d?d.color:'#272a6a');document.documentElement.style.setProperty('--dd',d?d.deep:'#272a6a')};
+const ACT={mentea:'Mentea with Mentors',dreams:'Dreams Got Wings',circle:'Circle of Influence'};
+const stamp=(h,cls='')=>`<section class="stamp fade ${cls}">${h}</section>`;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+// ---------- Home ----------
+function home(){
+  setDay(null);T.textContent='YLC FWD Pocket';
+  const tiles=[['studio','Activity Studio','Mentea, Dreams Got Wings, Circle of Influence','#f15822'],
+    ['days','Conference Days','Now, next and the full six days','#2fb44a'],
+    ['guide','Guidebook','Every printed page, in your pocket','#3e59a8'],
+    ['reflections','My Reflections','Private to you','#00a887'],
+    ['sap','My Social Action Project','Day 6 to month 6','#650912'],
+    ['beyond','Beyond YLC','The alumni portal','#272a6a'],
+    ['programmes','SoL Programmes After YLC','TTYT, X-Venture, IMPACT, Experiential Room','#c9a400']];
+  const back=S.prev&&S.prev!=='#home'?`<div class="resume stamp"><span><b>Welcome back.</b><br><span class="muted">Pick up where you left off.</span></span><a class="btn solid" href="${esc(S.prev)}">Return</a></div>`:'';
+  app.innerHTML=`<div class="cover"><img src="cover.webp" alt="YLC 2026 Leadership Guidebook cover: Silver Jubilee, 25th Young Leaders Conference, Freedom with Discipline"><h1>YLC FWD Pocket</h1><p>Your guidebook, your day, your next step.</p></div>
+  ${back}${nowStrip()}
+  <a class="ask" href="#ask"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Ask YLC: sessions, pages, times…</span></a>
+  <nav class="menu">${tiles.map((t,i)=>`<a class="tile ${i==6?'wide':''}" style="background:${t[3]}" href="#${t[0]}">${t[1]}<small>${t[2]}</small></a>`).join('')}</nav>
+  <p class="muted" style="text-align:center;margin-top:18px">Demo version · data saves on this phone only<br><a href="#organiser">Organiser view (demo)</a></p>`;
+}
+function nowStrip(){
+  const c=clock(),day=dayOf(c.day),{cur,nx}=nowNext(day,c.m);const i=cur>=0?cur:nx;if(i<0)return '';
+  const s=day.sessions[i];
+  return `<a class="nowstrip" href="#day-${day.n}" style="background:${day.deep}"><span class="lbl">Day ${day.n} · ${cur>=0?'Now':'Next'} · ${fmt(s[0])}</span><b>${esc(s[2])}</b><span class="go">Open Conference Days ›</span></a>`;
+}
+
+// ---------- Conference days ----------
+function clock(){ // preview override for demo, else real time
+  const p=S.preview;const d=new Date();
+  return p?{day:p.day,m:mins(p.time.replace(':',''))}:{day:1,m:d.getHours()*60+d.getMinutes()};
+}
+function nowNext(day,m){
+  const ss=day.sessions;let cur=-1;
+  ss.forEach((s,i)=>{const a=mins(s[0]);let b=s[1]?mins(s[1]):a+60;if(b<=a)b+=1440;if(m>=a&&m<b)cur=i});
+  let nx=cur>=0?cur+1:ss.findIndex(s=>mins(s[0])>m);
+  return {cur,nx:nx>=0&&nx<ss.length?nx:-1};
+}
+function sessLinks(s){
+  const o=s[3]||{};const l=[];
+  if(o.page)l.push(`<a href="#page-${o.page}">Diary p. ${pp(o.page)}</a>`);
+  if(o.activity)l.push(`<a href="#${o.activity}">Play: ${ACT[o.activity]}</a>`);
+  if(o.pause)l.push(`<a href="#form-pause-${o.page}">Pause corner</a>`);
+  if(o.sap)l.push(`<a href="#sap">My SAP</a>`);
+  return l.length?`<div class="links">${l.join('')}</div>`:'';
+}
+function days(n){
+  const c=clock();n=n||c.day;const day=dayOf(n);setDay(day);T.textContent='Day '+n+' · '+day.theme;
+  const {cur,nx}=c.day===n?nowNext(day,c.m):{cur:-1,nx:-1};
+  const card=(i,lbl)=>{const s=day.sessions[i];return `<div class="lbl">${lbl} · ${fmt(s[0])}${s[1]?'–'+fmt(s[1]):' onwards'}</div><h3>${esc(s[2])}</h3><div class="muted" style="color:#ffffffcc">Venue: to be confirmed by organisers</div>${sessLinks(s)}`};
+  const now=cur>=0||nx>=0?stamp(`${cur>=0?card(cur,'Now'):''}${cur>=0&&nx>=0?'<hr style="border:0;border-top:1px dashed #fff6;margin:14px 0">':''}${nx>=0?card(nx,'Next'):''}
+    <div class="row" style="margin-top:14px"><a class="btn" style="color:#fff" href="#help">I need help</a><a class="btn" style="color:#fff" href="#page-${day.schedule}">Printed agenda</a></div>`,'now'):'';
+  app.innerHTML=`<nav class="tabs">${D.days.map(d=>`<a href="#day-${d.n}" style="background:${d.deep}" class="${d.n===n?'on':''}">Day ${d.n}</a>`).join('')}</nav>
+  ${now}
+  ${stamp(`<h2 style="color:var(--dc)">Day ${n}: ${esc(day.theme)}</h2><p class="muted">Day champ: ${esc(day.champ)} · <a href="#page-${day.opener}">Opening page</a></p>
+    <ul class="sched">${day.sessions.map((s,i)=>`<li class="${i===cur?'cur':''}"><span class="tm">${fmt(s[0])}</span><div><b>${esc(s[2])}</b>${sessLinks(s)}</div></li>`).join('')}</ul>
+    <div class="links" style="margin-top:12px"><a href="#form-log-${day.log}">Daily log</a><a href="#form-notes-${day.notes[0]}">Daily notes</a></div>`)}
+  ${stamp(`<div class="prev"><b>Preview as</b><select id="pd">${D.days.map(d=>`<option ${d.n===c.day?'selected':''}>${d.n}</option>`).join('')}</select><input type="time" id="pt" value="${String(Math.floor(c.m/60)%24).padStart(2,'0')}:${String(c.m%60).padStart(2,'0')}"><button class="btn" id="pgo">Set</button><button class="btn" id="pclr">Live time</button></div>
+    <p class="note">Conference dates aren't confirmed yet, so this demo treats today as Day 1. Use Preview to see any day and time. The agenda is stored on the phone and works without signal.</p>`)}`;
+  document.getElementById('pgo').onclick=()=>{S.preview={day:+pd.value,time:pt.value};save();days(+pd.value)};
+  document.getElementById('pclr').onclick=()=>{delete S.preview;save();days()};
+}
+function help(){
+  setDay(null);T.textContent='Ask for help';
+  app.innerHTML=stamp(`<h2>Ask an organiser</h2><form id="hf"><label class="f" for="hk">What do you need?</label><select id="hk"><option>Lost or can't find my session</option><option>Health or wellbeing</option><option>Room or logistics</option><option>Something else</option></select>
+    <label class="f" for="hn">Where are you, and anything else?</label><textarea id="hn"></textarea><p><button class="btn solid">Send help request</button></p></form>
+    <div id="hl">${S.help.map(h=>`<div class="entry"><b>${esc(h.k)}</b><span class="muted">${esc(h.at)} · logged</span></div>`).join('')}</div>
+    <p class="note">In the live app this goes straight to the organiser view. In this prototype it is saved on your phone.</p>`);
+  document.getElementById('hf').onsubmit=e=>{e.preventDefault();S.help.unshift({k:hk.value,n:hn.value,at:new Date().toLocaleString()});save();toast('Help request logged');help()};
+}
+
+// ---------- Guidebook ----------
+function guide(){
+  setDay(null);T.textContent='Guidebook';
+  app.innerHTML=stamp(`<h2>Leadership Guidebook 2026</h2><p class="muted">162 pages · tap a section, then swipe</p><div class="toc">${D.sections.map(s=>`<a href="#page-${s[1]}"><span>${esc(s[0])}</span><span>p. ${pp(s[1])}</span></a>`).join('')}</div>`);
+}
+const FILL={};D.days.forEach(d=>{d.notes.forEach(p=>FILL[p]='notes');FILL[d.log]='log';d.sessions.forEach(s=>{if(s[3]&&s[3].pause)FILL[s[3].page]='pause'})});
+Object.entries(D.forms).forEach(([k,f])=>{if(f.page)FILL[f.page]=k});
+function page(n){
+  setDay(null);T.textContent='Guidebook';
+  const N=162;
+  app.innerHTML=`<div class="vnav"><button class="btn" id="vp" aria-label="Previous page">‹ Prev</button><b id="vl"></b><button class="btn" id="vn" aria-label="Next page">Next ›</button></div>
+  <div class="viewer" id="vw">${Array.from({length:N},(_,i)=>`<figure data-n="${i+1}"><img loading="lazy" src="diary/${String(i+1).padStart(3,'0')}.webp" alt="Guidebook page ${i+1}"></figure>`).join('')}</div>
+  <div class="row" style="margin-top:12px" id="va"></div>
+  <form class="row" id="vj" style="margin-top:12px"><a class="btn" href="#guide">Contents</a><input type="text" inputmode="numeric" id="vjn" placeholder="Go to page" style="width:130px"><button class="btn">Go</button></form>
+  <p class="muted">Tap a page to zoom in.</p>
+  <div class="zoom" id="zm"><button class="btn y" id="zc">Close</button><img id="zi" alt=""></div>`;
+  document.getElementById('vw').addEventListener('click',e=>{const f=e.target.closest('figure');if(!f)return;zi.src=f.querySelector('img').src;zi.alt=f.querySelector('img').alt;zm.classList.add('on');zm.scrollTo(0,0)});
+  zc.onclick=()=>zm.classList.remove('on');
+  vj.onsubmit=e=>{e.preventDefault();const p=parseInt(vjn.value,10);if(p>=-1&&p<=160)go(p+2);vjn.value=''};
+  const vw=document.getElementById('vw');let curp=n;
+  const label=()=>{const pr=pp(curp);vl.textContent=pr<1?(curp===1?'Cover':'Inside cover'):'Page '+pr;
+    const k=FILL[curp];va.innerHTML=k?`<a class="btn solid" href="#form-${k}-${curp}">Fill in this page</a>`:'';
+    S.prev='#page-'+curp;save()};
+  const go=p=>{p=Math.max(1,Math.min(N,p));vw.children[p-1].scrollIntoView({inline:'center',block:'nearest'});curp=p;label()};
+  requestAnimationFrame(()=>{vw.scrollLeft=vw.children[n-1].offsetLeft-14;label()});
+  let tm;vw.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const p=Math.round(vw.scrollLeft/(vw.children[0].offsetWidth+12))+1;if(p!==curp){curp=p;label();history.replaceState(null,'','#page-'+p)}},120)});
+  vp.onclick=()=>go(curp-1);vn.onclick=()=>go(curp+1);
+  page.key=e=>{if(e.key==='ArrowLeft')go(curp-1);if(e.key==='ArrowRight')go(curp+1)};
+}
+document.addEventListener('keydown',e=>{if(location.hash.startsWith('#page-')&&page.key)page.key(e)});
+
+// ---------- Reflections ----------
+function formFor(key,pg){
+  const f=D.forms[key];if(!f)return home();
+  const id=key+'-'+pg;const e=S.entries[id]||{v:[]};
+  const day=D.days.find(d=>pg>=d.opener&&(!D.days[d.n]||pg<D.days[d.n].opener));
+  setDay(day||null);T.textContent=f.title;
+  app.innerHTML=stamp(`<h2 style="color:var(--dc)">${esc(f.title)}</h2><p class="muted">${day?'Day '+day.n+' · ':''}Guidebook p. ${pp(pg)} · <a href="#page-${pg}">see the printed page</a></p>
+    <form id="ff">${f.prompts.map((p,i)=>`<label class="f" for="q${i}">${esc(p)}</label><textarea id="q${i}">${esc(e.v[i]||'')}</textarea>`).join('')}
+    <p class="row"><button class="btn solid">Save privately</button>${e.at?`<span class="muted">Saved ${esc(e.at)}</span>`:''}</p></form>
+    <p class="note">Only you can see this. Organisers never see reflections unless you choose to share them.</p>`);
+  document.getElementById('ff').onsubmit=ev=>{ev.preventDefault();S.entries[id]={k:key,p:pg,t:f.title+(day?' · Day '+day.n:''),v:f.prompts.map((_,i)=>document.getElementById('q'+i).value),at:new Date().toLocaleString()};save();toast('Saved to My Reflections');formFor(key,pg)};
+}
+function reflections(){
+  setDay(null);T.textContent='My Reflections';
+  const es=Object.entries(S.entries).filter(([,e])=>e.v&&e.v.some(x=>x.trim()));
+  const starts=[['log',35,'Day 1 daily log'],['future',66,'Dear Future Me'],['bucket',67,'Bucket of Dreams'],['milestone',65,'My Milestone Route'],['circle',84,'Circle of Concern & Influence'],['sap1',102,'SAP workbook']];
+  app.innerHTML=stamp(`<h2>My Reflections</h2><p class="muted">Private to you · ${es.length} saved</p>
+    ${es.length?es.map(([id,e])=>`<a class="entry" href="#form-${id}"><b>${esc(e.t)}</b><span class="muted">${esc((e.v.find(x=>x.trim())||'').slice(0,80))}</span></a>`).join(''):'<p>Nothing saved yet. Start with one below, or tap "Fill in this page" anywhere in the Guidebook.</p>'}
+    ${S.dreams.length?`<h3 style="margin-top:16px">Dreams Got Wings</h3>`+S.dreams.map(d=>`<div class="entry"><b>${esc(d.dream)}</b><span class="muted">${esc(d.peer||'A peer')} offered ${esc(d.type)}: ${esc(d.offer)}</span></div>`).join(''):''}`)+
+  stamp(`<h3>Start a reflection</h3><div class="links" style="margin-top:8px">${starts.map(s=>`<a href="#form-${s[0]}-${s[1]}">${s[2]}</a>`).join('')}</div>`);
+}
+
+// ---------- Activity studio ----------
+function studio(){
+  setDay(null);T.textContent='Activity Studio';
+  const a=[['mentea','Mentea with Mentors','Day 1 · draw a question, flip for a follow-up','#0f4a2c'],['dreams','Dreams Got Wings','Day 3 · pass the phone to a peer','#f15822'],['circle','Circle of Influence','Day 5 · choose, reveal, debate','#006b56']];
+  app.innerHTML=`<nav class="menu" style="grid-template-columns:1fr">${a.map(x=>`<a class="tile" style="background:${x[3]}" href="#${x[0]}">${x[1]}<small>${x[2]}</small></a>`).join('')}</nav>`;
+}
+function mentea(){
+  setDay(dayOf(1));T.textContent='Mentea with Mentors';let i=-1;
+  app.innerHTML=stamp(`<h2>Mentea with Mentors</h2><p class="muted">Your VIP pass to wisdom: informal, honest and insightful. Draw a question, ask your mentor, then flip for a follow-up. · <a href="#page-25">p. 23</a></p>
+    <div class="card3"><div class="flip" id="fl"><div class="face a"><small>Ask your mentor</small><span id="fa">Tap "Draw a question" to start.</span></div><div class="face b"><small>Follow-up</small><span id="fb"></span></div></div></div>
+    <div class="row"><button class="btn solid" id="dr">Draw a question</button><button class="btn" id="fp">Flip</button></div>
+    <p class="note">Questions come from the guidebook. Follow-ups are draft wording for SoL to review.</p>`);
+  dr.onclick=()=>{let j;do j=Math.floor(Math.random()*D.mentea.length);while(j===i&&D.mentea.length>1);i=j;fl.classList.remove('on');setTimeout(()=>{fa.textContent=D.mentea[i][0];fb.textContent=D.mentea[i][1]},150)};
+  fp.onclick=()=>{if(i>=0)fl.classList.toggle('on')};
+}
+function dreams(){
+  setDay(dayOf(3));T.textContent='Dreams Got Wings';const st={};
+  const step1=()=>{app.innerHTML=stamp(`<h2>Dreams Got Wings</h2><p class="muted">Step 1 of 3 · the dreamer · <a href="#page-64">p. 62</a></p>
+    <label class="f" for="dn">Your first name</label><input type="text" id="dn"><label class="f" for="dd">Name a dream</label><textarea id="dd" placeholder="One day I want to…"></textarea>
+    <p><button class="btn solid" id="n1">Pass the phone</button></p>`);n1.onclick=()=>{if(!dd.value.trim())return toast('Write your dream first');st.name=dn.value;st.dream=dd.value;step2()}};
+  const step2=()=>{app.innerHTML=stamp(`<div class="pass"><div class="big">Pass the phone →</div><p>Hand this phone to a peer. They'll see ${esc(st.name||'the dreamer')}'s dream and offer one thing.</p><button class="btn solid" id="n2">I'm the peer, show me</button></div>`);n2.onclick=step3};
+  const step3=()=>{app.innerHTML=stamp(`<p class="muted">Step 2 of 3 · the peer</p><h3>"${esc(st.dream)}"</h3><p class="muted">— ${esc(st.name||'a fellow participant')}</p>
+    <p class="f">What can you offer?</p><div class="opts">${['a skill','an introduction','my time'].map(o=>`<button class="opt" data-o="${o}">${o[0].toUpperCase()+o.slice(1)}</button>`).join('')}</div>
+    <label class="f" for="po">Say exactly what you'll do</label><textarea id="po"></textarea><label class="f" for="pn">Your name</label><input type="text" id="pn">
+    <p><button class="btn solid" id="n3">Give it back</button></p>`);
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');st.type=b.dataset.o});
+    n3.onclick=()=>{if(!st.type||!po.value.trim())return toast('Pick an offer and describe it');st.offer=po.value;st.peer=pn.value;S.dreams.unshift({...st,at:new Date().toLocaleString()});save();step4()}};
+  const step4=()=>{app.innerHTML=stamp(`<p class="muted">Step 3 of 3 · back to the dreamer</p><h2 style="color:var(--orange)">Your dream got wings</h2><p><b>${esc(st.peer||'A peer')}</b> offered ${esc(st.type)}:</p><p>${esc(st.offer)}</p>
+    <p class="row"><button class="btn solid" id="again">New dream</button><a class="btn" href="#reflections">See in My Reflections</a></p><p class="note">Saved privately. In the live app two phones can pair by scanning a code instead of passing one phone.</p>`);again.onclick=step1};
+  step1();
+}
+function circle(){
+  setDay(dayOf(5));T.textContent='Circle of Influence';let i=0,ch=null;
+  const draw=()=>{const c=D.circle[i%D.circle.length];
+    app.innerHTML=stamp(`<h2>Circle of Influence</h2><p class="muted">Leaders separate what concerns them from what they can influence. · <a href="#page-84">p. 82</a></p>
+    <div class="rings"><div class="o">CIRCLE OF CONCERN</div><div class="i">CIRCLE OF INFLUENCE</div><span class="dot" id="dt" style="left:50%;top:104%;opacity:0"></span></div>
+    <h3>${esc(c.s)}</h3><p class="f">Where does it sit for you?</p>
+    <div class="opts" style="grid-template-columns:1fr 1fr"><button class="opt" data-c="concern">Concern only</button><button class="opt" data-c="influence">I can influence it</button></div>
+    <div id="rv"></div>`)+`<p class="note">Scenarios are draft content for SoL to review.</p>`;
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ch=b.dataset.c;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));
+      dt.style.opacity=1;dt.style.top=ch==='influence'?'55%':'14%';dt.style.left=ch==='influence'?'50%':'78%';
+      rv.innerHTML=`<div class="receipt"><b>New detail:</b> ${esc(c.r)}<p><b>Debate with your table:</b> ${esc(c.q)}</p><div class="row"><button class="btn solid" id="nx">Next scenario</button><a class="btn" href="#form-circle-84">Write my circles</a></div></div>`;
+      nx.onclick=()=>{i++;draw()}})};
+  draw();
+}
+
+// ---------- SAP ----------
+function sap(sub){
+  setDay(dayOf(6));T.textContent='My Social Action Project';const P=S.sap;
+  const done=k=>!!(P[k]&&P[k].at);
+  if(!sub){
+    app.innerHTML=stamp(`<h2 style="color:var(--dc)">From this day FWD</h2><p class="muted">Initial report due 10 Jan 2027 · Midway 10 Feb · Final 10 Mar · <a href="#page-98">p. 96</a></p>
+      <ol class="steps">${D.sap.steps.map((s,i)=>{const st=done(s.key)?'done':(i===0||done(D.sap.steps[i-1].key))?'open':'';return `<li class="${st}"><span class="k">${st==='done'?'✓':i+1}</span><a href="#sap-${s.key}"><b>${s.label}: ${s.title}</b><br><span class="muted">${st==='done'?'Done · '+esc(P[s.key].at):st==='open'?'Ready':'Opens later'}</span></a></li>`}).join('')}</ol>`)+
+      stamp(`<label class="row" style="gap:12px"><input type="checkbox" id="rm" ${P.remind?'checked':''} style="width:24px;height:24px;accent-color:var(--orange)"> <span><b>Remind me before each step</b><br><span class="muted">Opt-in. Live app: WhatsApp, email or notification.</span></span></label>`);
+    rm.onchange=()=>{P.remind=rm.checked;save();toast(rm.checked?'Reminders on':'Reminders off')};return;
+  }
+  const back=`<p><a class="btn" href="#sap">All steps</a></p>`;
+  const opening=Object.values(S.entries).find(e=>e.p===35&&e.k==='log');
+  const F={
+    day6:{h:'Day 6: make your commitment',intro:opening?`<div class="receipt"><b>On Day 1 you wrote:</b><p>${esc(opening.v.filter(Boolean).join(' · '))}</p></div>`:`<p class="note">Your Day 1 reflection will appear here. <a href="#form-log-35">Write it now</a>.</p>`,
+      q:[['action','My first action'],['person','The person I will do it with or tell'],['date','By when','date']],
+      coach:['What is the smallest version of this you could finish in one week?','Who is affected, and have you asked them what they need?','What could stop you, and what will you do if it does?']},
+    week1:{h:'Week 1: check in',pick:['I did it','I need help','My plan changed'],q:[['note','Tell us more']]},
+    week3:{h:'Initial SAP report',report:true,q:[['problem','The challenge I am working on'],['who','Who is affected'],['done','What I have done so far'],['next','Next steps and support needed']]},
+    month2:{h:'Month 2: review progress',q:[['ach','What are my achievements in the past 2 months?'],['chal','Did I face any challenges?'],['best','How do I become my best self, moving forward?']]},
+    final:{h:'Final SAP report',report:true,q:[['summary','What my project did'],['reach','Number of people reached'],['learn','What I learned'],['cont','What will continue']]},
+    month6:{h:'Month 6: look back',q:[['learnt','As I look back on my journey, I learnt'],['goals','My long-term goals now include'],['ben','Who benefited and what continued?'],['plan','My new action plan']]}
+  }[sub];
+  if(!F)return sap();
+  const v=P[sub]||{};
+  const pre=sub==='week3'&&!v.at?{problem:(S.entries['sap1-102']||{v:[]}).v[2]||'',who:(S.entries['sap2-104']||{v:[]}).v[0]||'',done:[P.day6&&('First action: '+P.day6.action+(P.day6.date?' (by '+P.day6.date+')':'')),P.week1&&('Week 1: '+P.week1.pick+(P.week1.note?' – '+P.week1.note:''))].filter(Boolean).join('\n')}:{};
+  const val=k=>v[k]??pre[k]??'';
+  app.innerHTML=stamp(`<h2 style="color:var(--dc)">${F.h}</h2>${F.intro||''}${pre.done?'<p class="note">Pre-filled from your commitment, check-in and SAP workbook. Edit anything before you submit.</p>':''}
+    <form id="sf">${F.pick?`<div class="opts" style="margin-top:10px">${F.pick.map(p=>`<button type="button" class="opt ${v.pick===p?'on':''}" data-p="${p}">${p}</button>`).join('')}</div>`:''}
+    ${F.q.map(([k,l,t])=>`<label class="f" for="s_${k}">${l}</label>${t==='date'?`<input type="date" id="s_${k}" value="${esc(val(k))}">`:`<textarea id="s_${k}">${esc(val(k))}</textarea>`}`).join('')}
+    ${F.report?`<label class="row" style="margin-top:12px;gap:10px"><input type="checkbox" id="rev" style="width:22px;height:22px;accent-color:var(--orange)"> I have reviewed this report and it is my own work</label>`:''}
+    <p><button class="btn solid">${F.report?'Submit report':'Save'}</button></p></form>
+    ${v.receipt?`<div class="receipt"><b>Receipt ${esc(v.receipt)}</b><br>Submitted ${esc(v.at)}. Keep this for your records.</div>`:''}
+    ${F.coach?`<div class="receipt"><b>SAP coach asks:</b><ul>${F.coach.map(c=>`<li>${c}</li>`).join('')}</ul><span class="muted">You write and approve your own commitment. The live AI coach will ask questions like these.</span></div>`:''}`)+back;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');v.pick=b.dataset.p});
+  sf.onsubmit=e=>{e.preventDefault();if(F.pick&&!v.pick)return toast('Choose one option');if(F.report&&!rev.checked)return toast('Please review and tick the box');
+    const o={...v};F.q.forEach(([k])=>o[k]=document.getElementById('s_'+k).value);o.at=new Date().toLocaleString();
+    if(F.report)o.receipt='SAP-'+Date.now().toString(36).toUpperCase();P[sub]=o;save();toast(F.report?'Report submitted':'Saved');sap(sub)};
+}
+
+// ---------- Beyond YLC & programmes ----------
+function beyond(){
+  setDay(null);T.textContent='Beyond YLC';
+  app.innerHTML=stamp(`<h2>Beyond YLC</h2><p>The alumni portal for your SAP reports, resources and the YLC community.</p>
+    <p><a class="btn solid" id="go" href="${D.beyondUrl}">Open Beyond YLC</a></p>
+    <p class="note">Your place in Pocket is saved. When you come back, tap Return on the home screen. In the live app Pocket sits inside the portal at beyondylc.sol.edu.pk/pocket, so you move between them in one tab and stay signed in.</p>`);
+  go.onclick=()=>{save()};
+}
+function programmes(){
+  setDay(null);T.textContent='SoL Programmes';const e=S.eoi||{sel:[]};const sel=new Set(e.sel);
+  app.innerHTML=stamp(`<h2>Keep growing after YLC</h2><p class="muted">Pick any that interest you. This is an expression of interest, not enrolment. · <a href="#page-149">p. 147</a></p>`)+
+  `<form id="pf">${D.programmes.map(p=>`<label class="prog ${sel.has(p.id)?'on':''}"><input type="checkbox" value="${p.id}" ${sel.has(p.id)?'checked':''}><h3>${esc(p.name)}</h3><span class="chip" style="background:var(--yellow);color:var(--navy)">${p.dur}</span><p style="margin:8px 0 0;font-size:15px">${esc(p.about)}</p></label>`).join('')}
+  ${stamp(`<h3>Confirm your details</h3><label class="f" for="cn">Full name</label><input type="text" id="cn" value="${esc(e.name||'')}"><label class="f" for="cp">Phone (WhatsApp)</label><input type="tel" id="cp" value="${esc(e.phone||'')}"><label class="f" for="ce">Email</label><input type="email" id="ce" value="${esc(e.email||'')}"><label class="f" for="cc">City</label><input type="text" id="cc" value="${esc(e.city||'')}">
+    <label class="row" style="margin-top:12px;gap:10px"><input type="checkbox" id="co" ${e.optin?'checked':''} style="width:22px;height:22px;accent-color:var(--orange)"> SoL may contact me about these programmes</label>
+    <p><button class="btn solid">${S.eoi?'Update my interest':'Send my interest'}</button></p>${S.eoi?`<p class="muted">Last saved ${esc(S.eoi.at)} · you can change this any time.</p>`:''}`)}</form>`;
+  pf.querySelectorAll('.prog input').forEach(c=>c.onchange=()=>c.closest('.prog').classList.toggle('on',c.checked));
+  pf.onsubmit=ev=>{ev.preventDefault();const s=[...pf.querySelectorAll('.prog input:checked')].map(c=>c.value);if(!s.length)return toast('Pick at least one programme');if(!cn.value.trim()||!(cp.value.trim()||ce.value.trim()))return toast('Add your name and a phone or email');
+    S.eoi={sel:s,name:cn.value,phone:cp.value,email:ce.value,city:cc.value,optin:co.checked,at:new Date().toLocaleString()};save();toast('Interest saved');programmes()};
+}
+
+// ---------- Ask YLC (demo: keyword search) ----------
+const FAQ=[
+  [['sap','report','due','deadline','initial','final','midway'],'SAP report dates','Initial report: 10 January 2027 · Midway: 10 February 2027 · Final: 10 March 2027.','#sap',98],
+  [['beyond','portal','alumni'],'Beyond YLC','The alumni portal for SAP reports and resources. Open it from the Beyond YLC button on the home screen.','#beyond',98],
+  [['instagram','youtube','social'],'Follow YLC','Instagram @ylc_sol · YouTube @SchoolofLeadershipPk','#home',null],
+  [['freedom','discipline','fwd'],'Freedom with Discipline','The conference theme. Read the full piece in the guidebook.','#page-8',8]
+];
+function ask(q0){
+  setDay(null);T.textContent='Ask YLC';const q=(q0||'').trim();
+  const sugg=['When is lunch on Day 3?','Money Matters','When is my SAP report due?','Mentea with Mentors','Cultural night'];
+  let res='';
+  if(q){
+    const words=q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!['when','what','where','the','is','my','day','does','how','and'].includes(w));
+    const dm=q.match(/day\s*(\d)/i);const onlyDay=dm?+dm[1]:0;
+    const hit=t=>words.length&&words.some(w=>t.toLowerCase().includes(w));
+    const mark=t=>{let s=esc(t);words.forEach(w=>{s=s.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return s};
+    const out=[];
+    FAQ.forEach(f=>{if(words.some(w=>f[0].some(k=>w.startsWith(k)||k.startsWith(w))))out.push(`<a class="res" href="${f[3]}"><b>${f[1]}</b><span>${esc(f[2])}</span>${f[4]?`<small>Guidebook p. ${pp(f[4])}</small>`:''}</a>`)});
+    D.days.forEach(d=>{if(onlyDay&&d.n!==onlyDay)return;d.sessions.forEach(s=>{if(hit(s[2])||(onlyDay&&!words.length))out.push(`<a class="res" href="${s[3]&&s[3].page?'#page-'+s[3].page:'#day-'+d.n}"><b>${mark(s[2])}</b><small>Day ${d.n} · ${fmt(s[0])}${s[1]?'–'+fmt(s[1]):''}${s[3]&&s[3].page?' · Guidebook p. '+pp(s[3].page):''}</small></a>`)})});
+    D.sections.forEach(s=>{if(hit(s[0]))out.push(`<a class="res" href="#page-${s[1]}"><b>${mark(s[0])}</b><small>Guidebook p. ${pp(s[1])}</small></a>`)});
+    D.programmes.forEach(p=>{if(hit(p.name+' '+p.about))out.push(`<a class="res" href="#programmes"><b>${mark(p.name)}</b><small>SoL programme · ${p.dur}</small></a>`)});
+    res=out.length?out.slice(0,12).join(''):`<p>I couldn't find that in the guidebook or agenda. Try a session name, a day, or a topic.</p>`;
+  }
+  app.innerHTML=stamp(`<h2>Ask YLC</h2><form id="af" class="row" style="flex-wrap:nowrap;margin-top:10px"><input type="text" id="aq" value="${esc(q)}" placeholder="Ask about sessions, pages, dates"><button class="btn solid">Ask</button></form>
+    ${q?'':`<div class="links" style="margin-top:12px">${sugg.map(s=>`<a href="#" data-s="${esc(s)}">${esc(s)}</a>`).join('')}</div>`}
+    <div style="margin-top:10px">${res}</div>
+    <p class="note">Demo: searches the agenda and guidebook. The live version answers in English, Urdu or Roman Urdu and always cites the page or session.</p>`);
+  af.onsubmit=e=>{e.preventDefault();ask(aq.value)};
+  document.querySelectorAll('[data-s]').forEach(a=>a.onclick=e=>{e.preventDefault();ask(a.dataset.s)});
+  if(!q)aq.focus();
+}
+
+// ---------- Organiser view (demo) ----------
+function organiser(){
+  setDay(null);T.textContent='Organiser view';
+  const reps=['week3','month2','final'].filter(k=>S.sap[k]&&S.sap[k].receipt).map(k=>({k,...S.sap[k]}));
+  const names={week3:'Initial report',month2:'Month 2 review',final:'Final report'};
+  app.innerHTML=stamp(`<h2>Organiser view</h2><p class="muted">Demo: shows what this phone has sent. The live version shows every participant.</p>
+    <div class="kpis"><div><b>${S.help.length}</b>Help requests</div><div><b>${reps.length}</b>Reports in</div><div><b>${S.eoi?S.eoi.sel.length:0}</b>Programme picks</div></div>`)+
+  stamp(`<h3>Help requests</h3>${S.help.length?S.help.map(h=>`<div class="entry"><b>${esc(h.k)}</b><span class="muted">${esc(h.at)}${h.n?' · '+esc(h.n):''}</span></div>`).join(''):'<p class="muted">None yet. Try "I need help" in Conference Days.</p>'}`)+
+  stamp(`<h3>SAP report status</h3>${reps.length?reps.map(r=>`<div class="entry"><b>${names[r.k]} · received</b><span class="muted">Receipt ${esc(r.receipt)} · ${esc(r.at)}</span></div>`).join(''):'<p class="muted">No reports yet. Submit one from My SAP.</p>'}
+    <p class="note">Private reflections never appear here.</p>`)+
+  stamp(`<h3>Programme interest</h3>${S.eoi?`<div class="entry"><b>${esc(S.eoi.name)}</b><span class="muted">${S.eoi.sel.map(id=>esc(D.programmes.find(p=>p.id===id).name)).join(', ')}${S.eoi.optin?' · OK to contact':''}</span></div>`:'<p class="muted">None yet.</p>'}`)+
+  stamp(`<h3>Live controls</h3><p class="muted">Coming in the live version: edit the schedule (updates every phone), open and close activity rounds, reply to help requests, export interest by programme.</p>
+    <p><button class="btn" id="rst">Reset demo data on this phone</button></p>`);
+  rst.onclick=()=>{rst.textContent='Tap again to confirm';rst.onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S={entries:{},sap:{},eoi:null,dreams:[],help:[],prev:null};toast('Demo data cleared');location.hash='#home'}};
+}
+
+// ---------- Router ----------
+function route(){
+  const h=(location.hash||'#home').slice(1);let m;
+  window.scrollTo(0,0);
+  if(h==='home'||!h)home();
+  else if(h==='days')days();
+  else if(m=h.match(/^day-(\d)$/))days(+m[1]);
+  else if(h==='help')help();
+  else if(h==='guide')guide();
+  else if(m=h.match(/^page-(\d+)$/))page(Math.min(162,Math.max(1,+m[1])));
+  else if(m=h.match(/^form-([a-z0-9]+)-(\d+)$/))formFor(m[1],+m[2]);
+  else if(h==='reflections')reflections();
+  else if(h==='studio')studio();
+  else if(h==='mentea')mentea();else if(h==='dreams')dreams();else if(h==='circle')circle();
+  else if(h==='sap')sap();else if(m=h.match(/^sap-([a-z0-9]+)$/))sap(m[1]);
+  else if(h==='beyond')beyond();else if(h==='programmes')programmes();
+  else if(h==='ask')ask();else if(h==='organiser')organiser();
+  else home();
+  if(!h.startsWith('page-')&&!['home','beyond','organiser'].includes(h)&&h){S.prev='#'+h;save()}
+}
+document.getElementById('back').onclick=()=>history.length>1?history.back():(location.hash='#home');
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
