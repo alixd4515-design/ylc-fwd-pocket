@@ -305,6 +305,17 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--ink)}
 .ban .bk{font-size:13px;font-weight:600;color:var(--yellow)}.ban b{font-size:16px}.ban span:last-child{font-size:14px;opacity:.8}
 ::view-transition-old(root){animation:.1s ease both vtout}::view-transition-new(root){animation:.16s ease both vtin}
 @keyframes vtout{to{opacity:0}}@keyframes vtin{from{opacity:0}}
+.sheet{position:fixed;inset:0;z-index:45;display:grid;align-items:end;background:#0f1029b3;animation:in .18s ease}
+.sh-in{width:100%;max-width:560px;margin:0 auto;padding:24px 22px max(22px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--sheet);color:var(--ink)}
+.sh-in img{border-radius:14px;display:block;margin-bottom:14px}
+.sh-in h2{font-size:34px;margin-bottom:8px}
+.isteps{margin:16px 0 0;padding:0;list-style:none;counter-reset:i;border-top:1px solid var(--rule)}
+.isteps li{counter-increment:i;position:relative;padding:12px 0 12px 30px;border-bottom:1px solid var(--rule);font-size:15.5px}
+.isteps li::before{content:counter(i);position:absolute;left:0;top:12px;font:850 22px/1 Archivo,sans-serif;font-stretch:62%;color:var(--orange)}
+.isteps svg{vertical-align:-4px}
+.url{font-weight:650;word-break:break-all}
+.sh-b{display:flex;gap:8px;margin-top:18px}.sh-b .btn{flex:1}
+.resume .t1{color:var(--ink);text-decoration:none;font-weight:650}
 </style>
 <script src="data.js"></script>
 <script>
@@ -419,7 +430,7 @@ function home(){
   const HINT={days:'Day '+c.day,studio:'3 activities',guide:'162 pages',reflections:saved?saved+' saved':'',sap:nxt?'Next: '+nxt.label:'Complete',beyond:'',programmes:S.eoi?'Interest sent':'4 programmes'};
   const back=S.prev&&S.prev!=='#home'?`<a class="resume" href="${esc(S.prev)}"><span>Continue where you left off</span><b>Return</b></a>`:'';
   app.innerHTML=`${fieldFor(j)}${j==='org'?'':stampsRow(j)}
-    ${latestAlert()}${back}
+    ${latestAlert()}${back}${standalone()?'':`<a class="resume inst" href="#install"><span><b class="t1">Add YLC Pocket to your home screen</b><br><span class="muted">Opens like an app and works without signal</span></span><b>How</b></a>`}${S.me?'':`<a class="resume" href="#profile"><span>Add your name and role so organisers can reach you</span><b>Add</b></a>`}
     <a class="ask" href="#ask"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Ask YLC about sessions, pages and dates</span></a>
     <section class="index"><h2>Contents</h2>${J.order.map(k=>{const t=SPACES[k];return `<a class="ix" href="#${k}"><span class="nm">${t[0]}</span><span class="hint">${HINT[k]||''}</span><span class="ds">${t[1]}</span></a>`}).join('')}</section>
     <p class="muted foot">Demo version. <a href="#profile">Your profile</a></p>`;
@@ -787,6 +798,39 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 bc&&(bc.onmessage=()=>pull());
 pull();
 
+// ---------- Install: add to home screen ----------
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const UA=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const inApp=/Instagram|FBAN|FBAV|Line\/|WhatsApp|Snapchat|TikTok/i.test(UA);
+const iosOther=isIOS&&/CriOS|FxiOS|EdgiOS/.test(UA);
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(location.hash===''||location.hash==='#home')home()});
+addEventListener('appinstalled',()=>{deferred=null;document.querySelector('.sheet')?.remove();toast('YLC Pocket is on your home screen')});
+const SHARE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+function installSheet(){
+  if(standalone())return;
+  document.querySelector('.sheet')?.remove();
+  let steps;
+  if(inApp)steps=`<ol class="isteps"><li>Tap the <b>⋯</b> menu in the corner of this screen.</li><li>Choose <b>Open in browser</b>${isIOS?' (Safari)':''}.</li><li>Then add YLC Pocket to your home screen from there.</li></ol>`;
+  else if(deferred)steps=`<p>One tap and it sits on your home screen like any other app.</p>`;
+  else if(iosOther)steps=`<ol class="isteps"><li>Copy this link and open it in <b>Safari</b>: <span class="url">${esc(location.host)}</span></li><li>In Safari, tap ${SHARE} <b>Share</b>.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`;
+  else if(isIOS)steps=`<ol class="isteps"><li>Tap ${SHARE} <b>Share</b> in Safari's toolbar.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. YLC Pocket appears with the guidebook icon.</li></ol>`;
+  else steps=`<ol class="isteps"><li>Tap the <b>⋮</b> menu at the top of your browser.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm. YLC Pocket appears with the guidebook icon.</li></ol>`;
+  const el=document.createElement('div');el.className='sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','ish');
+  el.innerHTML=`<div class="sh-in"><img src="icon-192.png" alt="" width="64" height="64"><h2 id="ish">Keep YLC Pocket on your home screen</h2>
+    <p class="muted">It opens like an app, works without signal, and organiser alerts reach you straight away.</p>${steps}
+    <div class="sh-b">${deferred&&!inApp?'<button class="btn signal" id="ido">Add to home screen</button>':''}<button class="btn" id="ino">${deferred||inApp?'Not now':'Done'}</button></div></div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click',e=>{if(e.target===el)close()});
+  const close=()=>{S.installSeen=true;save();el.remove()};
+  ino.onclick=close;
+  if(window.ido)ido.onclick=async()=>{deferred.prompt();const r=await deferred.userChoice;deferred=null;close();if(r.outcome!=='accepted')toast('You can add it later from Contents')};
+}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+const fromCard=/[?&]from=card/.test(location.search);
+setTimeout(()=>{if(!standalone()&&(fromCard||!S.installSeen))installSheet()},1200);
+
 // ---------- Router ----------
 function route(){
   const h=(location.hash||'#home').slice(1);let m;
@@ -805,8 +849,9 @@ function route(){
   else if(h==='beyond')beyond();else if(h==='programmes')programmes();
   else if(h==='ask')ask();else if(h==='organiser')organiser();
   else if(h==='alerts')alerts();else if(h==='profile')profile();
+  else if(h==='install'){home();installSheet()}
   else home();
-  if(!h.startsWith('page-')&&!['home','beyond','organiser','alerts','profile'].includes(h)&&h){S.prev='#'+h;save()}
+  if(!h.startsWith('page-')&&!['home','beyond','organiser','alerts','profile','install'].includes(h)&&h){S.prev='#'+h;save()}
 }
 document.getElementById('back').onclick=()=>history.length>1?history.back():(location.hash='#home');
 const tabs=()=>{const hh=location.hash||'#home';document.querySelectorAll('.tabbar a').forEach(a=>{const k=a.dataset.k;a.classList.toggle('on',k==='home'?(hh==='#home'||hh==='#'):hh.startsWith('#'+k)||(k==='days'&&hh.startsWith('#day-'))||(k==='guide'&&hh.startsWith('#page-')))})};
