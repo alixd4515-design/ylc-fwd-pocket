@@ -1,5 +1,5 @@
 // YLC FWD Pocket service worker: the app and agenda work without signal; alerts always go to the network.
-const V = 'ylc-pocket-v4';
+const V = 'ylc-pocket-v5';
 const CORE = ['/', '/index.html', '/data.js', '/cover.webp', '/manifest.json', '/icon-192.png', '/icon-512.png', '/favicon.png'];
 
 self.addEventListener('install', e => {
