@@ -1,0 +1,28 @@
+# YLC FWD Pocket on Firebase
+
+The app runs on Vercel and keeps its shared data in Firebase:
+
+| What | Where |
+| --- | --- |
+| Participant sign-in (automatic, no form) | Firebase Authentication, Anonymous |
+| Organiser sign-in | Firebase Authentication, Email/Password + `organisers` collection |
+| Alerts, replies, help requests, SAP reports, programme interest, schedule, Dreams Got Wings pairing | Cloud Firestore |
+| Diary backups | Cloud Firestore, encrypted on the phone first (nobody else can read them) |
+| Alerts when the app is closed | Firebase Cloud Messaging, sent by `api/notify.js` on Vercel |
+
+## One-time setup (about 10 minutes)
+
+1. **Create the project** at console.firebase.google.com (free Spark plan is enough).
+2. **Authentication → Sign-in method:** turn on **Anonymous** and **Email/Password**.
+3. **Firestore Database → Create database:** production mode, location `asia-south1` (Mumbai).
+4. **Firestore → Rules:** replace everything with the contents of `firestore.rules` and click Publish.
+5. **Project settings → Your apps → Web app:** register an app, copy the `firebaseConfig` object into `firebase-config.js` as `window.FIREBASE_CONFIG = { ... }`.
+6. **Project settings → Cloud Messaging → Web Push certificates → Generate key pair:** put the public key in `firebase-config.js` as `window.FCM_VAPID_KEY`.
+7. **Project settings → Service accounts → Generate new private key.** Do not commit or share this file. In Vercel → project `ylc-fwd-pocket` → Settings → Environment Variables, add `FIREBASE_SERVICE_ACCOUNT` with the file's whole contents (Production and Preview).
+8. **Organisers:** for each organiser
+   - Authentication → Users → Add user (email + password).
+   - Firestore → Start collection `organisers` → document ID = their email in lowercase (for example `amna@sol.edu.pk`), any field such as `name`.
+9. **Authentication → Settings → Authorized domains:** add `ylc-fwd-pocket.vercel.app` (and the SoL domain when it's ready).
+
+## Testing locally
+`npx firebase emulators:start --project demo-ylc --only firestore,auth`, then serve this folder on `localhost`. With no config set, the app connects to the emulators automatically.

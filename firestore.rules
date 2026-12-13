@@ -1,0 +1,70 @@
+rules_version = '2';
+// YLC FWD Pocket security rules.
+// Participants sign in anonymously and can only read their own help requests, reports and interest.
+// Organisers sign in with email and password and are listed in the "organisers" collection (added in the console).
+// Diaries are encrypted on the phone before upload; nobody, including organisers, can read them.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOrg() { return signedIn() && request.auth.token.email != null
+      && exists(/databases/$(db)/documents/organisers/$(request.auth.token.email.lower())); }
+    function own() { return signedIn() && resource.data.uid == request.auth.uid; }
+    function makingOwn() { return signedIn() && request.resource.data.uid == request.auth.uid; }
+    function text(f, n) { return !(f in request.resource.data) || (request.resource.data[f] is string && request.resource.data[f].size() <= n); }
+
+    match /organisers/{email} {
+      allow get: if signedIn() && request.auth.token.email != null && request.auth.token.email.lower() == email;
+      allow list, write: if false;
+    }
+    match /alerts/{id} {
+      allow read: if signedIn();
+      allow create: if isOrg() && request.resource.data.type in ['announce', 'meeting', 'buzz']
+        && request.resource.data.audience in ['everyone', 'participants', 'leads', 'staff', 'speakers']
+        && text('title', 80) && text('body', 500) && text('place', 80) && text('time', 20);
+      allow update, delete: if false;
+      match /acks/{uid} {
+        allow read: if isOrg() || (signedIn() && uid == request.auth.uid);
+        allow create, update: if signedIn() && uid == request.auth.uid
+          && request.resource.data.status in ['coming', 'cant', 'seen'] && text('name', 60);
+        allow delete: if false;
+      }
+    }
+    match /help/{id} {
+      allow read: if isOrg() || own();
+      allow create: if makingOwn() && text('kind', 60) && text('note', 400) && !('status' in request.resource.data);
+      allow update: if isOrg() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusBy', 'statusAt'])
+        && request.resource.data.status in ['coming', 'resolved'];
+      allow delete: if false;
+    }
+    match /reports/{id} {
+      allow read: if isOrg() || own();
+      allow create: if makingOwn() && request.resource.data.type in ['week3', 'month2', 'final'] && request.resource.data.receipt == id;
+      allow update, delete: if false;
+    }
+    match /interest/{uid} {
+      allow read: if isOrg() || (signedIn() && uid == request.auth.uid);
+      allow write: if signedIn() && uid == request.auth.uid && request.resource.data.uid == uid && request.resource.data.sel is list;
+    }
+    match /diaries/{dev} {
+      allow get: if signedIn();
+      allow list, delete: if false;
+      allow create, update: if signedIn() && dev.size() == 32 && request.resource.data.data is string
+        && request.resource.data.data.size() < 1500000;
+    }
+    match /schedule/{docId} {
+      allow read: if true;
+      allow write: if isOrg();
+    }
+    match /pairs/{code} {
+      allow get: if signedIn();
+      allow list, delete: if false;
+      allow create: if signedIn() && !('offer' in request.resource.data) && text('dream', 400) && text('name', 60);
+      allow update: if signedIn() && !('offer' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['offer']);
+    }
+    match /pushTokens/{uid} {
+      allow read: if false;
+      allow write: if signedIn() && uid == request.auth.uid;
+    }
+  }
+}

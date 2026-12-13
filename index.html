@@ -332,7 +332,18 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--ink)}
 .ink.has{background:#ffffff8c;border-color:transparent}
 .ink:focus{outline:0;border:1.5px solid #1b3aa0;background:#ffffffe6;box-shadow:none}
 .wnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.wnav span{display:block}
+.paircode{font:850 96px/1 Archivo,sans-serif;font-stretch:62%;letter-spacing:.06em;color:var(--ink);margin:6px 0 10px}
+.codein{font:850 40px Archivo,sans-serif!important;font-stretch:62%;letter-spacing:.3em;max-width:220px}
+.bcode{font:600 17px/1.5 ui-monospace,Menlo,monospace;word-break:break-all;padding:12px 14px;background:var(--paper);border-radius:10px}
+.venue{display:block;font-size:13.5px;color:var(--soft);margin-top:1px}
+.erow{display:grid;grid-template-columns:64px 64px minmax(0,1fr);gap:6px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.erow .ev{grid-column:1/3}.erow .ex{justify-self:end;min-height:38px;padding:6px 12px;font-size:13.5px}
+.erow input{min-height:42px;padding:8px 10px}
+.jt.light{border-bottom:1px solid var(--rule)}.jt.light button{color:var(--soft)}.jt.light button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--orange)}
 </style>
+<script>window.FBP=new Promise((res,rej)=>{window.__fbResolve=res;window.__fbReject=rej});window.FBP.catch(()=>{});</script>
+<script src="firebase-config.js"></script>
+<script type="module" src="fb.js"></script>
 <script src="data.js"></script>
 <script>
 {
@@ -433,7 +444,7 @@ function fieldFor(j){
   let board='';
   if(i>=0){const s=day.sessions[i],o=s[3]||{};const n2=cur>=0&&nx>=0?day.sessions[nx]:null;
     const acts=[o.activity?`<a href="#${o.activity}">Play ${ACT[o.activity]}</a>`:'',o.page?`<a href="#page-${o.page}">Diary page ${pp(o.page)}</a>`:'',o.pause?`<a href="#form-pause-${o.page}">Pause corner</a>`:''].join('');
-    board=`<div class="board"><span class="clock">${fmt(s[0])}</span><div><p class="state">${cur>=0?(s[1]?'Now, until '+fmt(s[1]):'Now'):'Next'}</p><b>${esc(s[2])}</b>${acts?`<p class="acts">${acts}</p>`:''}</div></div>
+    board=`<div class="board"><span class="clock">${fmt(s[0])}</span><div><p class="state">${cur>=0?(s[1]?'Now, until '+fmt(s[1]):'Now'):'Next'}${o.venue?', '+esc(o.venue):''}</p><b>${esc(s[2])}</b>${acts?`<p class="acts">${acts}</p>`:''}</div></div>
       ${n2?`<p class="then">Then at ${fmt(n2[0])}: <strong>${esc(n2[2])}</strong></p>`:''}`}
   return `<section class="field" style="--fd:${day.deep}">${tabs}<div class="ftop"><p>Day ${day.n} of 6</p><img src="cover.webp" alt="YLC 2026 Leadership Guidebook cover"></div>
     <h1 class="big">${esc(day.theme)}</h1>${board}</section>`;
@@ -446,7 +457,7 @@ function home(){
   const HINT={days:'Day '+c.day,studio:'3 activities',guide:'162 pages',diary:written?written+' pages written':'',sap:nxt?'Next: '+nxt.label:'Complete',beyond:'',programmes:S.eoi?'Interest sent':'4 programmes'};
   const back=S.prev&&S.prev!=='#home'?`<a class="resume" href="${esc(S.prev)}"><span>Continue where you left off</span><b>Return</b></a>`:'';
   app.innerHTML=`${fieldFor(j)}${j==='org'?'':stampsRow(j)}
-    ${latestAlert()}${back}${standalone()?'':`<a class="resume inst" href="#install"><span><b class="t1">Add YLC Pocket to your home screen</b><br><span class="muted">Opens like an app and works without signal</span></span><b>How</b></a>`}${S.me?'':`<a class="resume" href="#profile"><span>Add your name and role so organisers can reach you</span><b>Add</b></a>`}
+    ${latestAlert()}${back}${standalone()?'':`<a class="resume inst" href="#install"><span><b class="t1">Add YLC Pocket to your home screen</b><br><span class="muted">Opens like an app and works without signal</span></span><b>How</b></a>`}${S.push||!('Notification' in window)||Notification.permission==='denied'||!standalone()?'':`<a class="resume" href="#profile"><span>Get buzzes even when the app is closed</span><b>Turn on</b></a>`}${S.me?'':`<a class="resume" href="#profile"><span>Add your name and role so organisers can reach you</span><b>Add</b></a>`}
     <a class="ask" href="#ask"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Ask YLC about sessions, pages and dates</span></a>
     <section class="index"><h2>Contents</h2>${J.order.map(k=>{const t=SPACES[k];return `<a class="ix" href="#${k}"><span class="nm">${t[0]}</span><span class="hint">${HINT[k]||''}</span><span class="ds">${t[1]}</span></a>`}).join('')}</section>
     <p class="muted foot">Demo version. <a href="#profile">Your profile</a></p>`;
@@ -477,11 +488,11 @@ function days(n){
   const c=clock();n=n||c.day;const day=dayOf(n);setDay(day);T.textContent='Day '+n;
   const {cur,nx}=c.day===n?nowNext(day,c.m):{cur:-1,nx:-1};
   let board='';const i=cur>=0?cur:nx;
-  if(i>=0){const s=day.sessions[i];board=`<div class="board"><span class="clock">${fmt(s[0])}</span><div><p class="state">${cur>=0?(s[1]?'Now, until '+fmt(s[1]):'Now'):'Next'}</p><b>${esc(s[2])}</b><p class="state" style="margin-top:4px">Venue to be confirmed</p></div></div>`}
+  if(i>=0){const s=day.sessions[i];board=`<div class="board"><span class="clock">${fmt(s[0])}</span><div><p class="state">${cur>=0?(s[1]?'Now, until '+fmt(s[1]):'Now'):'Next'}</p><b>${esc(s[2])}</b><p class="state" style="margin-top:4px">${s[3]&&s[3].venue?esc(s[3].venue):"Venue to be confirmed"}</p></div></div>`}
   app.innerHTML=`<section class="field dhead" style="--fd:${day.deep}"><div class="ftop"><p>Day ${n} of 6, with day champ ${esc(day.champ)}</p></div><h1 class="big">${esc(day.theme)}</h1>${board}
     <div class="fbtns"><a class="btn out" href="#help">I need help</a><a class="btn out" href="#page-${day.schedule}">Printed agenda</a></div></section>
     ${stampsRow('days',n)}
-    ${stamp(`<ul class="sched">${day.sessions.map((s,k)=>`<li class="${k===cur?'cur':''}"><span class="tm">${fmt(s[0])}</span><div><b>${esc(s[2])}</b>${k===cur?'<span class="nowtag">Now</span>':''}${sessLinks(s)}</div></li>`).join('')}</ul>
+    ${stamp(`<ul class="sched">${day.sessions.map((s,k)=>`<li class="${k===cur?'cur':''}"><span class="tm">${fmt(s[0])}</span><div><b>${esc(s[2])}</b>${s[3]&&s[3].venue?`<span class="venue">${esc(s[3].venue)}</span>`:''}${k===cur?'<span class="nowtag">Now</span>':''}${sessLinks(s)}</div></li>`).join('')}</ul>
     <p class="links" style="margin-top:14px"><a href="#write-${day.log}">Write today's log</a><a href="#write-${day.notes[0]}">Daily notes</a><a href="#page-${day.opener}">Opening page</a></p>`)}
     <details class="stamp"><summary class="muted">Preview another day and time</summary><div class="prev" style="margin-top:12px"><select id="pd" aria-label="Day">${D.days.map(d=>`<option ${d.n===c.day?'selected':''}>${d.n}</option>`).join('')}</select><input type="time" id="pt" aria-label="Time" value="${String(Math.floor(c.m/60)%24).padStart(2,'0')}:${String(c.m%60).padStart(2,'0')}"><button class="btn" id="pgo">Preview</button><button class="btn" id="pclr">Use live time</button></div>
     <p class="note">Conference dates aren't confirmed yet, so the demo treats today as Day 1. The agenda is stored on the phone and works without signal.</p></details>`;
@@ -490,12 +501,19 @@ function days(n){
 }
 function help(){
   setDay(null);T.textContent='Ask for help';
-  app.innerHTML=stamp(`<h2>Ask an organiser</h2><form id="hf"><label class="f" for="hk">What do you need?</label><select id="hk"><option>Lost or can't find my session</option><option>Health or wellbeing</option><option>Room or logistics</option><option>Something else</option></select>
-    <label class="f" for="hn">Where are you, and anything else?</label><textarea id="hn"></textarea><p><button class="btn solid">Send help request</button></p></form>
-    <div id="hl">${S.help.map(h=>`<div class="entry"><b>${esc(h.k)}</b><span class="muted">${esc(h.at)} · logged</span></div>`).join('')}</div>
-    <p class="note">In the live app this goes straight to the organiser view. In this prototype it is saved on your phone.</p>`);
-  document.getElementById('hf').onsubmit=e=>{e.preventDefault();S.help.unshift({k:hk.value,n:hn.value,at:new Date().toLocaleString()});save();toast('Help request logged');help()};
+  app.innerHTML=`<div class="phead"><h1>Ask an organiser</h1><p class="muted">Your request goes straight to the organiser team, with your name if you added one in your profile.</p></div>`+stamp(`<form id="hf"><label class="f" for="hk">What do you need?</label><select id="hk"><option>Lost or can't find my session</option><option>Health or wellbeing</option><option>Room or logistics</option><option>Something else</option></select>
+    <label class="f" for="hn">Where are you, and anything else we should know?</label><textarea id="hn"></textarea><p><button class="btn signal" id="hsend">Send to organisers</button></p></form>`)+
+  `<section class="stamp"><h2 class="h2s">Your requests</h2><div id="hl"><p class="muted">Loading…</p></div></section>`;
+  hf.onsubmit=async e=>{e.preventDefault();hsend.disabled=true;
+    try{await api('POST',null,{c:'help',dev:await devId(),kind:hk.value,note:hn.value,name:S.me?S.me.name:'',role:S.me?S.me.role:''});toast('Sent to the organisers');hn.value=''}
+    catch(err){toast('No connection. Find the nearest volunteer, or try again in a moment.')}
+    hsend.disabled=false;myHelp()};
+  myHelp();
 }
+async function myHelp(){const box=document.getElementById('hl');if(!box)return;
+  try{const j=await api('GET',{c:'help',dev:await devId()});
+    box.innerHTML=j.items.length?j.items.map(x=>`<div class="entry"><b>${esc(x.kind)}</b><span class="muted">Sent ${ago(x.at)}. ${x.status?(x.status.status==='coming'?esc(x.status.by)+' is on the way.':'Marked as resolved.'):'Waiting for an organiser.'}</span></div>`).join(''):'<p class="muted">No requests yet.</p>'}
+  catch(e){box.innerHTML='<p class="muted">Can’t reach the organisers right now. Try again in a moment.</p>'}}
 
 // ---------- Guidebook ----------
 function guide(){
@@ -589,20 +607,35 @@ function mentea(){
   fp.onclick=()=>{if(i>=0)fl.classList.toggle('on')};
 }
 function dreams(){
-  setDay(dayOf(3));T.textContent='Dreams Got Wings';const st={};
-  const step1=()=>{app.innerHTML=stamp(`<h2>Dreams Got Wings</h2><p class="muted">Step 1 of 3 · the dreamer · <a href="#page-64">p. 62</a></p>
-    <label class="f" for="dn">Your first name</label><input type="text" id="dn"><label class="f" for="dd">Name a dream</label><textarea id="dd" placeholder="One day I want to…"></textarea>
-    <p><button class="btn solid" id="n1">Pass the phone</button></p>`);n1.onclick=()=>{if(!dd.value.trim())return toast('Write your dream first');st.name=dn.value;st.dream=dd.value;step2()}};
-  const step2=()=>{app.innerHTML=stamp(`<div class="pass"><div class="big">Pass the phone →</div><p>Hand this phone to a peer. They'll see ${esc(st.name||'the dreamer')}'s dream and offer one thing.</p><button class="btn solid" id="n2">I'm the peer, show me</button></div>`);n2.onclick=step3};
-  const step3=()=>{app.innerHTML=stamp(`<p class="muted">Step 2 of 3 · the peer</p><h3>"${esc(st.dream)}"</h3><p class="muted">— ${esc(st.name||'a fellow participant')}</p>
+  setDay(dayOf(3));T.textContent='Dreams Got Wings';const st={};let poll;
+  const head=s=>`<h2>Dreams Got Wings</h2><p class="muted">${s} <a href="#page-64">Guidebook page 62</a></p>`;
+  const offerForm=(dream,name,btn)=>`<h3>“${esc(dream)}”</h3><p class="muted">${esc(name||'A fellow participant')}</p>
     <p class="f">What can you offer?</p><div class="opts">${['a skill','an introduction','my time'].map(o=>`<button class="opt" data-o="${o}">${o[0].toUpperCase()+o.slice(1)}</button>`).join('')}</div>
-    <label class="f" for="po">Say exactly what you'll do</label><textarea id="po"></textarea><label class="f" for="pn">Your name</label><input type="text" id="pn">
-    <p><button class="btn solid" id="n3">Give it back</button></p>`);
-    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');st.type=b.dataset.o});
-    n3.onclick=()=>{if(!st.type||!po.value.trim())return toast('Pick an offer and describe it');st.offer=po.value;st.peer=pn.value;S.dreams.unshift({...st,at:new Date().toLocaleString()});save();step4()}};
-  const step4=()=>{app.innerHTML=stamp(`<p class="muted">Step 3 of 3 · back to the dreamer</p><h2 style="color:var(--orange)">Your dream got wings</h2><p><b>${esc(st.peer||'A peer')}</b> offered ${esc(st.type)}:</p><p>${esc(st.offer)}</p>
-    <p class="row"><button class="btn solid" id="again">New dream</button><a class="btn" href="#diary">See in My Diary</a></p><p class="note">Saved privately. In the live app two phones can pair by scanning a code instead of passing one phone.</p>`);again.onclick=step1};
-  step1();
+    <label class="f" for="po">Say exactly what you’ll do</label><textarea id="po"></textarea><label class="f" for="pn">Your name</label><input type="text" id="pn" value="${esc(S.me?S.me.name:'')}">
+    <p><button class="btn signal" id="n3">${btn}</button></p>`;
+  const bindOpts=()=>document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');st.type=b.dataset.o});
+  const result=()=>{clearInterval(poll);S.dreams.unshift({dream:st.dream,name:st.name,type:st.type,offer:st.offer,peer:st.peer,at:new Date().toLocaleString()});save();
+    app.innerHTML=stamp(`<p class="muted">Back to the dreamer</p><h2>Your dream got wings</h2><p><b>${esc(st.peer||'A peer')}</b> offered ${esc(st.type)}:</p><p>${esc(st.offer)}</p>
+    <p class="row"><button class="btn solid" id="again">New dream</button><a class="btn" href="#diary">See in My Diary</a></p><p class="note">Saved in your diary.</p>`);again.onclick=start};
+  const start=()=>{clearInterval(poll);app.innerHTML=stamp(head('Name a dream, and a peer offers one thing to help it fly.')+`
+    <label class="f" for="dn">Your first name</label><input type="text" id="dn" value="${esc(S.me?S.me.name.split(' ')[0]:'')}"><label class="f" for="dd">Name a dream</label><textarea id="dd" placeholder="One day I want to…"></textarea>
+    <div class="two" style="margin-top:16px"><button class="btn solid" id="one">Pass this phone</button><button class="btn" id="two">Use two phones</button></div>
+    <p class="links" style="margin-top:14px"><a href="#" id="join">I have a code from a peer</a></p>`);
+    const ok=()=>{if(!dd.value.trim()){toast('Write your dream first');return false}st.name=dn.value;st.dream=dd.value;return true};
+    one.onclick=()=>{if(!ok())return;app.innerHTML=stamp(`<div class="pass"><h2>Pass the phone</h2><p>Hand this phone to a peer. They’ll see your dream and offer one thing.</p><button class="btn solid" id="n2">I’m the peer, show me</button></div>`);
+      n2.onclick=()=>{app.innerHTML=stamp(`<p class="muted">The peer</p>`+offerForm(st.dream,st.name,'Give the phone back'));bindOpts();
+        n3.onclick=()=>{if(!st.type||!po.value.trim())return toast('Pick an offer and describe it');st.offer=po.value;st.peer=pn.value;result()}}};
+    two.onclick=async()=>{if(!ok())return;two.disabled=true;
+      try{const j=await api('POST',null,{c:'pair',act:'open',dream:st.dream,name:st.name});st.code=j.code}catch(e){two.disabled=false;return toast('No connection. Pass this phone instead.')}
+      app.innerHTML=stamp(`<p class="muted">Your code</p><div class="paircode">${st.code}</div><p>Ask a peer to open <b>Activity Studio</b>, then <b>Dreams Got Wings</b>, then <b>I have a code</b>, and enter it.</p><p class="muted" id="wt">Waiting for your peer’s offer…</p>`);
+      poll=setInterval(async()=>{if(location.hash!=='#dreams')return clearInterval(poll);try{const j=await api('GET',{c:'pair',code:st.code});if(j.offer){Object.assign(st,{type:j.offer.type,offer:j.offer.offer,peer:j.offer.peer});result()}}catch(e){}},2500)};
+    join.onclick=e=>{e.preventDefault();app.innerHTML=stamp(head('Enter the 4-digit code on your peer’s screen.')+`<label class="f" for="cd">Code</label><input type="text" id="cd" inputmode="numeric" maxlength="4" class="codein"><p><button class="btn solid" id="cgo">Show their dream</button></p>`);
+      cgo.onclick=async()=>{const code=cd.value.trim();try{const j=await api('GET',{c:'pair',code});app.innerHTML=stamp(`<p class="muted">Your peer’s dream</p>`+offerForm(j.dream.dream,j.dream.name,'Send my offer'));bindOpts();
+        n3.onclick=async()=>{if(!st.type||!po.value.trim())return toast('Pick an offer and describe it');n3.disabled=true;
+          try{await api('POST',null,{c:'pair',act:'offer',code,type:st.type,offer:po.value,peer:pn.value});app.innerHTML=stamp(`<h2>Offer sent</h2><p>It’s on your peer’s screen now. Thank you for giving their dream wings.</p><p><a class="btn" href="#studio">Back to Activity Studio</a></p>`)}catch(err){n3.disabled=false;toast('Couldn’t send. Try again.')}}}
+      catch(err){toast(err.status===404?'That code wasn’t found. Check the 4 digits.':'No connection. Try again.')}}};
+  };
+  start();
 }
 function circle(){
   setDay(dayOf(5));T.textContent='Circle of Influence';let i=0,ch=null;
@@ -653,9 +686,12 @@ function sap(sub){
     ${v.receipt?`<div class="receipt"><b>Receipt ${esc(v.receipt)}</b><br>Submitted ${esc(v.at)}. Keep this for your records.</div>`:''}
     ${F.coach?`<div class="receipt"><b>SAP coach asks:</b><ul>${F.coach.map(c=>`<li>${c}</li>`).join('')}</ul><span class="muted">You write and approve your own commitment. The live AI coach will ask questions like these.</span></div>`:''}`)+back;
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');v.pick=b.dataset.p});
-  sf.onsubmit=e=>{e.preventDefault();if(F.pick&&!v.pick)return toast('Choose one option');if(F.report&&!rev.checked)return toast('Please review and tick the box');
-    const o={...v};F.q.forEach(([k])=>o[k]=document.getElementById('s_'+k).value);o.at=new Date().toLocaleString();
-    if(F.report)o.receipt='SAP-'+Date.now().toString(36).toUpperCase();P[sub]=o;save();toast(F.report?'Report submitted':'Saved');sap(sub)};
+  sf.onsubmit=async e=>{e.preventDefault();if(F.pick&&!v.pick)return toast('Choose one option');if(F.report&&!rev.checked)return toast('Please review and tick the box');
+    const o={...v};F.q.forEach(([k])=>o[k]=document.getElementById('s_'+k).value);
+    if(F.report){try{const j=await api('POST',null,{c:'report',dev:await devId(),type:sub,name:S.me?S.me.name:'',role:S.me?S.me.role:'',fields:Object.fromEntries(F.q.map(([k,l])=>[l,o[k]]))});o.receipt=j.receipt;o.at=new Date(j.at).toLocaleString()}
+      catch(err){P[sub]={...o,at:undefined};save();return toast('No connection. Your report is kept here; tap Submit again when you’re online.')}}
+    else o.at=new Date().toLocaleString();
+    P[sub]=o;save();toast(F.report?'Report submitted. Your receipt is below.':'Saved');sap(sub)};
 }
 
 // ---------- Beyond YLC & programmes ----------
@@ -674,8 +710,9 @@ function programmes(){
     <label class="row" style="margin-top:12px;gap:10px"><input type="checkbox" id="co" ${e.optin?'checked':''} style="width:22px;height:22px;accent-color:var(--orange)"> SoL may contact me about these programmes</label>
     <p><button class="btn solid">${S.eoi?'Update my interest':'Send my interest'}</button></p>${S.eoi?`<p class="muted">Last saved ${esc(S.eoi.at)} · you can change this any time.</p>`:''}`)}</form>`;
   pf.querySelectorAll('.prog input').forEach(c=>c.onchange=()=>c.closest('.prog').classList.toggle('on',c.checked));
-  pf.onsubmit=ev=>{ev.preventDefault();const s=[...pf.querySelectorAll('.prog input:checked')].map(c=>c.value);if(!s.length)return toast('Pick at least one programme');if(!cn.value.trim()||!(cp.value.trim()||ce.value.trim()))return toast('Add your name and a phone or email');
-    S.eoi={sel:s,name:cn.value,phone:cp.value,email:ce.value,city:cc.value,optin:co.checked,at:new Date().toLocaleString()};save();toast('Interest saved');programmes()};
+  pf.onsubmit=async ev=>{ev.preventDefault();const s=[...pf.querySelectorAll('.prog input:checked')].map(c=>c.value);if(!s.length)return toast('Pick at least one programme');if(!cn.value.trim()||!(cp.value.trim()||ce.value.trim()))return toast('Add your name and a phone or email');
+    S.eoi={sel:s,name:cn.value,phone:cp.value,email:ce.value,city:cc.value,optin:co.checked,at:new Date().toLocaleString()};save();
+    api('POST',null,{c:'interest',dev:await devId(),...S.eoi}).then(()=>{S.eoi.sent=true;save();toast('Sent to SoL. They’ll be in touch about these programmes.')}).catch(()=>toast('Saved here. It will send when you’re back online.')).finally(programmes)};
 }
 
 // ---------- Ask YLC (demo: keyword search) ----------
@@ -711,7 +748,6 @@ function ask(q0){
 }
 
 // ---------- Alerts: buzz, meeting calls, announcements ----------
-const API='/api/alerts';
 const AUD={everyone:'Everyone',participants:'Participants',leads:'Team leads',staff:'Staff & volunteers',speakers:'Speakers & mentors'};
 const ROLES={participants:'Participant',leads:'Team lead',staff:'Staff / volunteer',speakers:'Speaker / mentor'};
 const TYPE={buzz:['Buzz','Urgent: vibrates and fills the screen'],meeting:['Meeting call','Call people to a room at a time'],announce:['Announcement','A note in everyone’s feed']};
@@ -721,15 +757,14 @@ const forMe=a=>a.audience==='everyone'||!S.me||a.audience===S.me.role;
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
 const bc=('BroadcastChannel' in window)?new BroadcastChannel('ylc-alerts'):null;
 function localItems(){try{return JSON.parse(localStorage.getItem('ylc-alerts-local')||'[]')}catch(e){return[]}}
-async function pull(){
-  try{const r=await fetch(API+'?t='+Date.now());if(!r.ok)throw 0;const j=await r.json();AL.items=j.items||[];AL.live=true}
-  catch(e){AL.live=false;AL.items=localItems()}
-  deliver();
-}
+async function pull(){deliver()}
+// Alerts arrive live from Firestore, usually within a second of being sent.
+FBP.then(F=>F.onAlerts(items=>{if(items===null){AL.live=false;return}AL.items=items;AL.live=true;deliver();
+  const hh=location.hash;if(hh==='#alerts')alerts();else if(hh==='#organiser')sentList();else if(!hh||hh==='#home')home()})).catch(()=>{AL.live=false;AL.items=localItems();deliver()});
 function deliver(){
   const mine=AL.items.filter(forMe);const unseen=mine.filter(a=>!S.seen.includes(a.id));
   const b=document.getElementById('badge');if(b){b.hidden=!unseen.length;b.textContent=unseen.length>9?'9+':unseen.length}
-  const fresh=unseen.filter(a=>Date.now()-a.at<15*6e4&&!(AL.shown||[]).includes(a.id));
+  const fresh=unseen.filter(a=>Date.now()-a.at<15*6e4&&!(AL.shown||[]).includes(a.id)&&!(S.sentByMe||[]).includes(a.id));
   AL.shown=(AL.shown||[]).concat(fresh.map(a=>a.id));
   const big=fresh.find(a=>a.type==='buzz')||fresh.find(a=>a.type==='meeting');
   if(big)showBuzz(big);else if(fresh[0])banner(fresh[0]);
@@ -758,7 +793,7 @@ async function ack(a,status){
   markSeen(a.id);(S.acked=S.acked||{})[a.id]=status;save();
   if(!S.me){toast('Add your name in Profile so organisers know who replied');}
   const body={kind:'ack',alertId:a.id,status,name:S.me?S.me.name:'',role:S.me?S.me.role:''};
-  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0}
+  try{const F=await FBP;await within(F.ack(a.id,status,body.name,body.role))}
   catch(e){const k='ylc-acks-local';let l={};try{l=JSON.parse(localStorage.getItem(k)||'{}')}catch(x){}(l[a.id]=l[a.id]||[]).push({...body,at:Date.now()});try{localStorage.setItem(k,JSON.stringify(l))}catch(x){}}
   toast(status==='coming'?'Organisers know you’re on your way':status==='cant'?'Organisers have been told':'Marked as read');
   if(location.hash==='#alerts')alerts();
@@ -781,19 +816,34 @@ function alerts(){
 }
 function profile(){
   setDay(null);T.textContent='Profile';const me=S.me||{name:'',role:'participants'};
-  app.innerHTML=`<div class="phead"><h1>Your profile</h1><p class="muted">Used only so organisers can see who replied to an alert, and to send you the right alerts.</p></div>`+stamp(`<form id="pf"><label class="f" for="pn">Your name</label><input type="text" id="pn" value="${esc(me.name)}" autocomplete="name">
+  const code=((S.secret||'').match(/.{1,4}/g)||[]).join('-');
+  app.innerHTML=`<div class="phead"><h1>Your profile</h1><p class="muted">Your name lets organisers see who replied to an alert. Your role decides which alerts you get.</p></div>`+stamp(`<form id="pf"><label class="f" for="pn">Your name</label><input type="text" id="pn" value="${esc(me.name)}" autocomplete="name">
     <label class="f" for="pr">Your role at YLC</label><select id="pr">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k===me.role?'selected':''}>${v}</option>`).join('')}</select>
-    <p><button class="btn solid">Save</button></p></form>`);
-  pf.onsubmit=e=>{e.preventDefault();if(!pn.value.trim())return toast('Add your name');S.me={name:pn.value.trim(),role:pr.value};save();toast('Profile saved');history.back()};
+    <p><button class="btn solid">Save</button></p></form>`)+
+  stamp(`<h2 class="h2s">Alerts when the app is closed</h2><p class="muted">${S.push?'On. Buzzes and meeting calls reach this phone even when YLC Pocket is closed.':'Turn this on so a buzz reaches you even when the app is closed.'+(isIOS&&!standalone()?' On iPhone, add the app to your home screen first.':'')}</p><p><button class="btn ${S.push?'':'signal'}" id="pu">${S.push?'Refresh alert settings':'Turn on alerts'}</button></p>`)+
+  stamp(`<h2 class="h2s">Your diary backup</h2><p class="muted">Your diary, SAP progress and profile are backed up, locked with this code. Nobody else can read them, including organisers. Keep the code safe: it’s the only way to restore them on a new phone.</p>
+    <p class="bcode">${code}</p><p class="muted" id="bst">${S.backedUp?'Last backed up '+ago(S.backedUp):'Backs up automatically while you write.'}</p>
+    <div class="row"><button class="btn" id="bcopy">Copy code</button><button class="btn" id="bnow">Back up now</button></div>
+    <details style="margin-top:14px"><summary class="muted">Restore a diary from another phone</summary><label class="f" for="rc">Backup code</label><input type="text" id="rc" autocomplete="off" placeholder="xxxx-xxxx-xxxx-xxxx-xxxx-xxxx-xxxx-xxxx"><p><button class="btn solid" id="rgo">Restore</button></p><p class="note">This replaces the diary on this phone.</p></details>`);
+  pf.onsubmit=e=>{e.preventDefault();if(!pn.value.trim())return toast('Add your name');S.me={name:pn.value.trim(),role:pr.value};save();if(S.push)enablePush(true);toast('Profile saved');goBack()};
+  pu.onclick=()=>enablePush();
+  bcopy.onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>toast('Code copied')).catch(()=>toast('Select the code and copy it'))}catch(e){toast('Select the code and copy it')}};
+  bnow.onclick=async()=>{bst.textContent='Backing up…';const ok=await backup(true);bst.textContent=ok?'Backed up just now':'No connection. It will back up when you’re online.'};
+  rgo.onclick=async()=>{if(rgo.dataset.c!=='1'){rgo.dataset.c='1';rgo.textContent='Tap again to replace this phone’s diary';return}
+    const r=await restore(rc.value);toast(r?'Diary restored':'That code didn’t match a backup');if(r)location.hash='#diary'};
 }
 async function organiser(){
   setDay(null);T.textContent='Organiser tools';
-  const reps=['week3','month2','final'].filter(k=>S.sap[k]&&S.sap[k].receipt).map(k=>({k,...S.sap[k]}));
-  const names={week3:'Initial report',month2:'Month 2 review',final:'Final report'};
+  let F;try{F=await FBP}catch(e){app.innerHTML=`<div class="phead"><h1>Organiser tools</h1><p class="muted">The app isn’t connected to its database yet.</p></div>`;return}
+  if(S.pin&&!(await F.isOrg().catch(()=>false))){S.pin='';save()}
+  if(!S.pin){app.innerHTML=`<div class="phead"><h1>Organiser tools</h1><p class="muted">Sign in with your organiser account to send alerts and see help requests, reports and interest from every participant.</p></div>`+stamp(`<form id="og"><label class="f" for="oe">Email</label><input type="email" id="oe" autocomplete="username"><label class="f" for="op">Password</label><input type="password" id="op" autocomplete="current-password" style="width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:10px;font-size:16px;background:var(--sheet);color:var(--ink)"><p><button class="btn solid" id="ogo">Sign in</button></p></form><p class="note">Organiser accounts are added by the YLC team in Firebase.</p>`);
+    og.onsubmit=async e=>{e.preventDefault();ogo.disabled=true;try{const ok=await F.orgSignIn(oe.value,op.value);if(!ok){await F.orgSignOut();ogo.disabled=false;return toast('This account isn’t an organiser')}S.pin='org';save();organiser()}catch(err){ogo.disabled=false;toast(/network/i.test(err.code||'')?'No connection':'Wrong email or password')}};return}
   const tpl=[['buzz','Staff to the conference room','Please come to the conference room now.','Conference room','Now','staff'],
     ['meeting','Team leads huddle','Quick sync before the next session.','Main hall, stage left','In 10 minutes','leads'],
     ['announce','Session moved','Money Matters has moved to the main hall.','','','everyone']];
-  app.innerHTML=`<div class="phead"><h1>Organiser tools</h1><p class="muted">Send alerts to every phone, and track help requests, reports and interest.</p></div>`+
+  app.innerHTML=`<div class="phead"><h1>Organiser tools</h1><p class="muted">Everything here is live across every participant’s phone.</p></div>
+  <div class="kpis" id="kp"><div><b>…</b>Open help requests</div><div><b>…</b>Reports in</div><div><b>…</b>Interested</div></div>`+
+  `<section class="stamp"><h2 class="h2s">Help queue</h2><div id="hq"><p class="muted">Loading…</p></div></section>`+
   stamp(`<h2 class="h2s">Send an alert</h2>
     <div class="types" role="radiogroup">${Object.entries(TYPE).map(([k,v],i)=>`<label class="type ${k}"><input type="radio" name="ty" value="${k}" ${i===0?'checked':''}><b>${v[0]}</b><small>${v[1]}</small></label>`).join('')}</div>
     <p class="muted" style="margin:14px 0 4px">Quick templates</p><div class="links">${tpl.map((t,i)=>`<a href="#" data-t="${i}">${esc(t[1])}</a>`).join('')}</div>
@@ -801,32 +851,65 @@ async function organiser(){
     <div class="two"><div><label class="f" for="ap">Where</label><input type="text" id="ap" maxlength="80" placeholder="Room or place"></div><div><label class="f" for="aw">When</label><input type="text" id="aw" maxlength="20" placeholder="Now, 3:30 pm…"></div></div>
     <label class="f" for="ab">Message (optional)</label><textarea id="ab" maxlength="500"></textarea>
     <label class="f" for="aa">Send to</label><select id="aa">${Object.entries(AUD).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
-    <label class="f" for="apin">Organiser PIN</label><input type="text" id="apin" inputmode="numeric" autocomplete="off" value="${esc(S.pin||'')}">
     <p class="row" style="margin-top:16px"><button class="btn signal" id="send">Send alert</button><span class="muted" id="sst"></span></p></form>`)+
   `<section class="stamp"><h2 class="h2s">Sent alerts</h2><div id="sent"><p class="muted">Loading…</p></div></section>`+
-  stamp(`<h2 class="h2s">At a glance</h2><div class="kpis"><div><b>${S.help.length}</b>Help requests</div><div><b>${reps.length}</b>Reports in</div><div><b>${S.eoi?S.eoi.sel.length:0}</b>Programme picks</div></div>
-    <h3 class="h3s">Help requests</h3>${S.help.length?S.help.map(h=>`<div class="entry"><b>${esc(h.k)}</b><span class="muted">${esc(h.at)}${h.n?' · '+esc(h.n):''}</span></div>`).join(''):'<p class="muted">None yet.</p>'}
-    <h3 class="h3s">SAP reports</h3>${reps.length?reps.map(r=>`<div class="entry"><b>${names[r.k]} · received</b><span class="muted">Receipt ${esc(r.receipt)} · ${esc(r.at)}</span></div>`).join(''):'<p class="muted">None yet.</p>'}
-    <h3 class="h3s">Programme interest</h3>${S.eoi?`<div class="entry"><b>${esc(S.eoi.name)}</b><span class="muted">${S.eoi.sel.map(id=>esc(D.programmes.find(p=>p.id===id).name)).join(', ')}</span></div>`:'<p class="muted">None yet.</p>'}
-    <p class="note">Help requests, reports and interest show this phone only until the participant database is connected. Private reflections never appear here.</p>
-    <p><button class="btn" id="rst">Reset demo data on this phone</button></p>`);
+  `<section class="stamp"><h2 class="h2s">SAP reports</h2><div id="rp"><p class="muted">Loading…</p></div><p style="margin-top:12px"><button class="btn" data-csv="report">Download all reports (CSV)</button></p></section>`+
+  `<section class="stamp"><h2 class="h2s">Programme interest</h2><div id="ip"><p class="muted">Loading…</p></div><p style="margin-top:12px"><button class="btn" data-csv="interest">Download interest list (CSV)</button></p></section>`+
+  stamp(`<h2 class="h2s">Schedule</h2><p class="muted">Change a time, title or venue and every phone updates within a minute.</p><p><a class="btn solid" href="#schedule-edit">Edit the schedule</a></p>`)+
+  `<p class="links" style="text-align:center"><a href="#" id="out">Leave organiser tools on this phone</a></p>`;
   app.querySelectorAll('[data-t]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=tpl[+a.dataset.t];app.querySelector(`input[name=ty][value=${t[0]}]`).checked=true;at.value=t[1];ab.value=t[2];ap.value=t[3];aw.value=t[4];aa.value=t[5]});
   af2.onsubmit=async e=>{e.preventDefault();const ty=app.querySelector('input[name=ty]:checked').value;
     if(!at.value.trim())return toast('Add a title');sst.textContent='Sending…';send.disabled=true;
-    const body={type:ty,title:at.value,body:ab.value,place:ap.value,time:aw.value,audience:aa.value,pin:apin.value.trim(),from:S.me?S.me.name:''};
-    try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      if(r.status===401){sst.textContent='';send.disabled=false;return toast('Wrong organiser PIN')}
-      if(!r.ok)throw 0;S.pin=body.pin;save();toast('Alert sent to '+AUD[body.audience].toLowerCase())}
-    catch(err){const a={...body,id:Date.now().toString(36),at:Date.now(),from:body.from||'YLC Organisers'};delete a.pin;const l=[a,...localItems()].slice(0,40);try{localStorage.setItem('ylc-alerts-local',JSON.stringify(l))}catch(x){}bc&&bc.postMessage('new');toast('Offline: alert shown on this device only')}
+    const body={type:ty,title:at.value.trim(),body:ab.value.trim(),place:ap.value.trim(),time:aw.value.trim(),audience:aa.value,from:S.me?S.me.name:(F.orgEmail()||'YLC Organisers')};
+    const nid=F.newId();S.sentByMe=[...(S.sentByMe||[]),nid].slice(-50);S.seen.push(nid);save();
+    try{const id=await within(F.sendAlert(body,nid));
+      let sent=0;try{const r=await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(await F.idToken())},body:JSON.stringify({alertId:id})});if(r.ok)sent=(await r.json()).sent||0}catch(x){}
+      toast('Sent to '+AUD[body.audience].toLowerCase()+(sent?', including '+sent+' closed app'+(sent===1?'':'s'):''))}
+    catch(err){toast(err.code==='permission-denied'?'Your account can’t send alerts':'Not sent: no connection')}
     at.value=ab.value=ap.value=aw.value='';sst.textContent='';send.disabled=false;await pull();sentList()};
-  rst.onclick=()=>{rst.textContent='Tap again to confirm';rst.onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.hash='#home';location.reload()}};
-  await pull();sentList();
+  out.onclick=async e=>{e.preventDefault();S.pin='';save();await F.orgSignOut().catch(()=>{});location.hash='#home'};
+  app.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>downloadCsv(b.dataset.csv));
+  orgRefresh();sentList();
+  if(window.__helpUnsub)window.__helpUnsub();window.__helpUnsub=F.onHelp(()=>orgRefresh());
+}
+async function orgRefresh(){
+  if(!document.getElementById('hq'))return;
+  const [hq,rp,ip]=await Promise.all([api('GET',{c:'help'},null,S.pin).catch(e=>e),api('GET',{c:'report'},null,S.pin).catch(e=>e),api('GET',{c:'interest'},null,S.pin).catch(e=>e)]);
+  if(ip.status===401){S.pin='';save();return organiser()}
+  const open=(hq.items||[]).filter(x=>!x.status||x.status.status!=='resolved');
+  const names={week3:'Initial',month2:'Month 2',final:'Final'};
+  const kp=document.getElementById('kp');if(kp)kp.innerHTML=`<div><b>${open.length}</b>Open help requests</div><div><b>${(rp.items||[]).length}</b>Reports in</div><div><b>${(ip.items||[]).length}</b>Interested</div>`;
+  const q=document.getElementById('hq');
+  if(q)q.innerHTML=hq.items?(hq.items.length?hq.items.slice(0,30).map(x=>{const done=x.status&&x.status.status==='resolved';return `<article class="al ${done?'':'new'}"><header><span class="tag">${esc(x.kind)}</span><span class="muted">${ago(x.at)}${x.name?', from '+esc(x.name):''}</span></header>${x.note?`<p>${esc(x.note)}</p>`:''}
+    <footer>${x.status?`<span class="done-pill">${x.status.status==='coming'?esc(x.status.by)+' is on the way':'Resolved'}</span>`:`<button class="btn signal" data-h="${x.id}" data-s="coming">I’m on my way</button>`}${done?'':`<button class="btn" data-h="${x.id}" data-s="resolved">Mark resolved</button>`}</footer></article>`}).join(''):'<p class="muted">No help requests. All good.</p>'):'<p class="muted">Can’t load right now.</p>';
+  if(q)q.querySelectorAll('[data-h]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('POST',null,{c:'helpstatus',pin:S.pin,id:b.dataset.h,status:b.dataset.s,by:S.me?S.me.name:'An organiser'});toast(b.dataset.s==='coming'?'They’ve been told you’re coming':'Marked resolved')}catch(e){toast('Not saved: no connection')}orgRefresh()});
+  const r=document.getElementById('rp');if(r)r.innerHTML=rp.items?(rp.items.length?`<p class="muted">${['week3','month2','final'].map(t=>names[t]+': '+rp.items.filter(x=>x.type===t).length).join(', ')}</p>`+rp.items.slice(0,15).map(x=>`<div class="entry"><b>${esc(x.name||'Unnamed participant')}: ${names[x.type]} report</b><span class="muted">Receipt ${esc(x.receipt)}, ${ago(x.at)}</span></div>`).join(''):'<p class="muted">No reports yet.</p>'):'<p class="muted">Can’t load right now.</p>';
+  const short=id=>((D.programmes.find(p=>p.id===id)||{name:id}).name).replace(/ \(.*\)/,'');
+  const i=document.getElementById('ip');if(i)i.innerHTML=ip.items?(ip.items.length?`<p class="muted">${D.programmes.map(p=>short(p.id)+': '+ip.items.filter(x=>x.sel.includes(p.id)).length).join(', ')}</p>`+ip.items.slice(0,15).map(x=>`<div class="entry"><b>${esc(x.name)}</b><span class="muted">${x.sel.map(id=>esc(short(id))).join(', ')}${x.optin?'. OK to contact':''}</span></div>`).join(''):'<p class="muted">No interest yet.</p>'):'<p class="muted">Can’t load right now.</p>';
+}
+function scheduleEdit(n){
+  if(!S.pin)return organiser();
+  n=n||1;const day=dayOf(n);setDay(day);T.textContent='Edit schedule';
+  const idx=s=>{const k=BASE[n-1].findIndex(b=>b[2]===s[2]);return k>=0?k:null};
+  const rows=day.sessions.map(s=>({i:idx(s),start:s[0],end:s[1],title:s[2],venue:(s[3]||{}).venue||''}));
+  const row=r=>`<div class="erow" data-i="${r.i==null?'':r.i}"><input aria-label="Start time" value="${esc(r.start)}" maxlength="4" inputmode="numeric" placeholder="Start"><input aria-label="End time" value="${esc(r.end)}" maxlength="4" inputmode="numeric" placeholder="End"><input aria-label="Session" value="${esc(r.title)}" placeholder="Session"><input aria-label="Venue" value="${esc(r.venue)}" placeholder="Venue" class="ev"><button class="btn ex">Remove</button></div>`;
+  app.innerHTML=`<div class="phead"><h1>Edit schedule</h1><p class="muted">Times are 24-hour, like 1430. Changes reach every phone within a minute.</p></div>
+  <div class="jt light" role="tablist">${D.days.map(d=>`<button role="tab" aria-selected="${d.n===n}" data-d="${d.n}">Day ${d.n}</button>`).join('')}</div>`+
+  stamp(`<div id="er">${rows.map(row).join('')}</div><p class="row" style="margin-top:12px"><button class="btn" id="eadd">Add a session</button></p>
+    <p class="row" style="margin-top:12px"><button class="btn signal" id="esave">Save Day ${n}</button><a class="btn" href="#organiser">Back</a></p>`);
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>scheduleEdit(+b.dataset.d));
+  const bindX=()=>app.querySelectorAll('.ex').forEach(b=>b.onclick=()=>b.closest('.erow').remove());bindX();
+  eadd.onclick=()=>{er.insertAdjacentHTML('beforeend',row({i:null,start:'',end:'',title:'',venue:''}));bindX()};
+  esave.onclick=async()=>{const sessions=[...app.querySelectorAll('.erow')].map(r=>{const v=r.querySelectorAll('input');return {i:r.dataset.i===''?null:+r.dataset.i,start:v[0].value.replace(/\D/g,'').padStart(4,'0').slice(0,4),end:v[1].value.replace(/\D/g,'').slice(0,4),title:v[2].value.trim(),venue:v[3].value.trim()}}).filter(s=>s.title&&/^\d{4}$/.test(s.start));
+    esave.disabled=true;
+    try{const j=await api('POST',null,{c:'schedule',pin:S.pin,day:n,sessions,by:S.me?S.me.name:''});applySchedule(j.schedule);toast('Day '+n+' updated on every phone');scheduleEdit(n)}
+    catch(e){esave.disabled=false;toast(e.status===401?'Wrong organiser PIN':'Not saved: no connection')}};
 }
 async function sentList(){
   const box=document.getElementById('sent');if(!box)return;const items=AL.items.slice(0,10);
   if(!items.length){box.innerHTML='<p class="muted">Nothing sent yet.</p>';return}
   let acks={};
-  if(AL.live){try{const r=await fetch(API+'?kind=acks&ids='+items.map(a=>a.id).join(',')+'&t='+Date.now());acks=(await r.json()).acks||{}}catch(e){}}
+  if(AL.live){try{acks=await (await FBP).acksFor(items.map(a=>a.id))}catch(e){}}
   else{try{acks=JSON.parse(localStorage.getItem('ylc-acks-local')||'{}')}catch(e){}}
   box.innerHTML=items.map(a=>{const l=acks[a.id]||[];const c=l.filter(x=>x.status==='coming'),n=l.filter(x=>x.status==='cant');
     return `<article class="al ${a.type}"><header><span class="tag">${TYPE[a.type][0]}</span><span class="muted">${ago(a.at)}, to ${esc(AUD[a.audience]).toLowerCase()}</span></header><h3>${esc(a.title)}</h3>${a.place||a.time?`<p class="meta">${esc([a.place,a.time].filter(Boolean).join(' · '))}</p>`:''}
@@ -836,6 +919,81 @@ setInterval(()=>{if(document.visibilityState==='visible')pull().then(()=>{if(loc
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 bc&&(bc.onmessage=()=>pull());
 pull();
+
+// ---------- Shared data, diary backup, live schedule, push ----------
+const DAPI='/api/data';
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+if(!S.secret){const a=new Uint8Array(16);crypto.getRandomValues(a);S.secret=hex(a);save()}
+const sha=async s=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
+async function devId(){if(!S.dev){S.dev=(await sha('dev:'+S.secret)).slice(0,32);save()}return S.dev}
+// One adapter between the screens and Firebase, so screens stay simple.
+const within=(p,ms=9000)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>{const e=new Error('queued');e.status=0;rej(e)},ms))]);
+const normHelp=x=>({...x,status:x.status?{status:x.status,by:x.statusBy||'An organiser'}:null});
+async function api(method,params,b){
+  let F;try{F=await FBP}catch(e){const er=new Error('offline');er.status=0;throw er}
+  const c=method==='GET'?params.c:b.c;
+  if(method==='GET'){
+    if(c==='help')return {items:(params.dev?await F.myHelp():await F.listHelp()).map(normHelp)};
+    if(c==='report')return {items:await F.listReports()};
+    if(c==='interest')return {items:await F.listInterest()};
+    if(c==='diary')return {backup:await F.getDiary(params.dev)};
+    if(c==='pair'){const d=await F.getPair(params.code);return {dream:{dream:d.dream,name:d.name},offer:d.offer||null}}
+    if(c==='schedule')return {schedule:null};
+  } else {
+    if(c==='help'){await within(F.addHelp({kind:b.kind,note:b.note,name:b.name,role:b.role}));return {ok:true}}
+    if(c==='helpstatus'){await within(F.setHelpStatus(b.id,b.status,b.by));return {ok:true}}
+    if(c==='report')return await within(F.addReport({type:b.type,name:b.name,role:b.role,fields:b.fields}));
+    if(c==='interest'){await within(F.setInterest({sel:b.sel,name:b.name,phone:b.phone||'',email:b.email||'',city:b.city||'',optin:!!b.optin}));return {ok:true}}
+    if(c==='diary'){await within(F.saveDiary(b.dev,b.iv,b.data),15000);return {ok:true}}
+    if(c==='schedule')return {schedule:await within(F.saveSchedule(b.day,b.sessions,b.by))};
+    if(c==='pair'&&b.act==='open')return {code:await within(F.openPair(b.dream,b.name))};
+    if(c==='pair'&&b.act==='offer'){await within(F.offerPair(b.code,{type:b.type,offer:b.offer,peer:b.peer}));return {ok:true}}
+  }
+  throw new Error('Unknown request');
+}
+async function downloadCsv(kind){
+  try{const F=await FBP;const items=kind==='report'?await F.listReports():await F.listInterest();
+    const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const keys=[...new Set(items.flatMap(r=>Object.keys(r.fields||{})))];
+    const rows=kind==='report'?[['Receipt','Report','Name','Role','Submitted',...keys],...items.map(r=>[r.receipt,r.type,r.name,r.role,new Date(r.at).toISOString(),...keys.map(k=>(r.fields||{})[k])])]
+      :[['Name','Phone','Email','City','Programmes','OK to contact','Updated'],...items.map(r=>[r.name,r.phone,r.email,r.city,(r.sel||[]).join('; '),r.optin?'Yes':'No',new Date(r.at).toISOString()])];
+    const url=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));
+    const a=document.createElement('a');a.href=url;a.download=kind==='report'?'sap-reports.csv':'programme-interest.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+  catch(e){toast('Couldn’t download right now')}}
+const BASE=D.days.map(d=>d.sessions.map(s=>s.slice()));
+function applySchedule(sc){if(!sc||!sc.days)return;
+  Object.entries(sc.days).forEach(([n,rows])=>{const d=D.days[n-1];if(!d)return;
+    d.sessions=rows.map(r=>{const orig=r.i!=null&&BASE[n-1][r.i]?BASE[n-1][r.i]:null;const o={...((orig&&orig[3])||{})};if(r.venue)o.venue=r.venue;else delete o.venue;return [r.start,r.end,r.title,o]})});
+  S.sched=sc;save()}
+if(S.sched)applySchedule(S.sched);
+async function pullSchedule(){}
+FBP.then(F=>F.onSchedule(sc=>{if(sc&&(!S.sched||sc.at!==S.sched.at)){applySchedule(sc);const hh=location.hash;if(!hh||hh==='#home'||hh==='#days'||hh.startsWith('#day-'))route()}})).catch(()=>{});
+// Diary backup: encrypted on the phone with a key only the participant holds.
+const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const unhex=s=>new Uint8Array(s.match(/../g).map(x=>parseInt(x,16)));
+async function dkey(secret){return crypto.subtle.importKey('raw',unhex(await sha('diary:'+secret)),'AES-GCM',false,['encrypt','decrypt'])}
+const bpayload=()=>JSON.stringify({diary:S.diary,entries:S.entries,sap:S.sap,dreams:S.dreams,me:S.me,eoi:S.eoi,v:1});
+let lastBackup=null;
+async function backup(force){const p=bpayload();if(!force&&p===lastBackup)return true;
+  try{const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await dkey(S.secret),new TextEncoder().encode(p));
+    await api('POST',null,{c:'diary',dev:await devId(),iv:b64(iv),data:b64(ct)});lastBackup=p;S.backedUp=Date.now();save();return true}catch(e){return false}}
+async function restore(code){const secret=String(code||'').toLowerCase().replace(/[^0-9a-f]/g,'');if(secret.length!==32)return false;
+  try{const dev=(await sha('dev:'+secret)).slice(0,32);const j=await api('GET',{c:'diary',dev});if(!j.backup)return false;
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(j.backup.iv)},await dkey(secret),unb64(j.backup.data));const d=JSON.parse(new TextDecoder().decode(pt));
+    Object.assign(S,{diary:d.diary||{},entries:d.entries||{},sap:d.sap||{},dreams:d.dreams||[],me:d.me||S.me,eoi:d.eoi||S.eoi,secret,dev});save();lastBackup=bpayload();return true}catch(e){return false}}
+// Push notifications
+const urlB64=s=>{const p='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
+async function enablePush(quiet){
+  if(!('serviceWorker' in navigator)||!('Notification' in window))return quiet||toast(isIOS&&!standalone()?'On iPhone, add YLC Pocket to your home screen first, then turn alerts on from there.':'This browser can’t receive alerts while closed.');
+  if(!window.FCM_VAPID_KEY)return quiet||toast('Closed-app alerts aren’t switched on for this event yet.');
+  try{const perm=await Notification.requestPermission();if(perm!=='granted')return quiet||toast('Notifications are blocked. Allow them for this site in your phone settings.');
+    const F=await FBP;await within(F.enablePush(S.me?S.me.role:''),15000);
+    S.push=true;save();quiet||toast('Done. Buzzes will reach you even when the app is closed.');if(location.hash==='#profile')profile()}
+  catch(e){quiet||toast(e.message==='unsupported'&&isIOS?'On iPhone, add YLC Pocket to your home screen first, then turn alerts on from there.':'Couldn’t turn alerts on. Try again with a connection.')}}
+setInterval(()=>{if(document.visibilityState!=='visible')return;
+  if(location.hash==='#help')myHelp();if(location.hash==='#organiser')orgRefresh();backup()},15000);
+
 
 // ---------- Install: add to home screen ----------
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -889,12 +1047,16 @@ function route(){
   else if(h==='beyond')beyond();else if(h==='programmes')programmes();
   else if(h==='ask')ask();else if(h==='organiser')organiser();
   else if(h==='alerts')alerts();else if(h==='profile')profile();
+  else if(h==='schedule-edit')scheduleEdit();
   else if(h==='install'){home();installSheet()}
   else home();
-  if(!h.startsWith('page-')&&!['home','beyond','organiser','alerts','profile','install'].includes(h)&&h){S.prev='#'+h;save()}
+  if(!h.startsWith('page-')&&!['home','beyond','organiser','alerts','profile','install','schedule-edit'].includes(h)&&h){S.prev='#'+h;save()}
 }
-document.getElementById('back').onclick=()=>history.length>1?history.back():(location.hash='#home');
+let navs=0;addEventListener('hashchange',()=>navs++);
+function goBack(){if(navs>0){navs-=2;history.back()}else location.hash='#home'}
+document.getElementById('back').onclick=goBack;
 const tabs=()=>{const hh=location.hash||'#home';document.querySelectorAll('.tabbar a').forEach(a=>{const k=a.dataset.k;a.classList.toggle('on',k==='home'?(hh==='#home'||hh==='#'):hh.startsWith('#'+k)||(k==='days'&&hh.startsWith('#day-'))||(k==='guide'&&hh.startsWith('#page-'))||(k==='diary'&&(hh.startsWith('#write-')||hh.startsWith('#form-')||hh==='#reflections')))})};
+if(location.hostname==='localhost')Object.assign(window,{sentList,orgRefresh,myHelp,backup,restore,save,getS:()=>S});
 addEventListener('hashchange',()=>{const go=()=>{route();tabs()};document.startViewTransition?document.startViewTransition(go):go()});route();tabs();
 }
 </script>
