@@ -1,0 +1,14 @@
+{
+  "appId": "pk.edu.sol.ylcpocket",
+  "appName": "YLC Pocket",
+  "webDir": "www",
+  "server": {
+    "url": "https://ylc-fwd-pocket.vercel.app",
+    "errorPath": "index.html",
+    "androidScheme": "https"
+  },
+  "android": { "backgroundColor": "#272a6a" },
+  "plugins": {
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}

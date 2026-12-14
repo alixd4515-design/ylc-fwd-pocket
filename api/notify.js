@@ -30,7 +30,14 @@ export default async function handler(req, res) {
     let sent = 0;
     for (let i = 0; i < subs.length; i += 500) {
       const chunk = subs.slice(i, i + 500);
-      const r = await fcm.sendEachForMulticast({ tokens: chunk.map(s => s.token), data, webpush: { headers: { Urgency: a.type === 'buzz' ? 'high' : 'normal', TTL: '3600' } } });
+      const r = await fcm.sendEachForMulticast({
+        tokens: chunk.map(s => s.token), data,
+        webpush: { headers: { Urgency: a.type === 'buzz' ? 'high' : 'normal', TTL: '3600' } },
+        android: { priority: 'high', ttl: 3600 * 1000, notification: {
+          title: (a.type === 'buzz' ? 'Buzz: ' : '') + data.title, body: data.body,
+          channelId: a.type === 'buzz' ? 'buzz' : 'alerts', icon: 'ic_stat_ylc', color: '#F15822', tag: data.id
+        } }
+      });
       sent += r.successCount;
       await Promise.all(r.responses.map((x, k) => !x.success && /registration-token-not-registered|invalid-argument/.test(x.error?.code || '') ? chunk[k].ref.delete() : null));
     }

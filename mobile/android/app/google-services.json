@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "624080684233",
+    "project_id": "ylc-fwd-pocket",
+    "storage_bucket": "ylc-fwd-pocket.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:624080684233:android:61b6cb6b77641734657918",
+        "android_client_info": {
+          "package_name": "pk.edu.sol.ylcpocket"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDIUtIIryNXiru7KTp_Y2pqtGrNwuaBPl0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

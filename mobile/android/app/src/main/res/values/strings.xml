@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">YLC Pocket</string>
+    <string name="title_activity_main">YLC Pocket</string>
+    <string name="package_name">pk.edu.sol.ylcpocket</string>
+    <string name="custom_url_scheme">pk.edu.sol.ylcpocket</string>
+</resources>

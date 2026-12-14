@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>YLC FWD Pocket</title>
 <meta name="claude:search" content="A phone-first companion app prototype for a six-day youth leadership conference. Participants see the current and next session, flip through the printed guidebook page by page, play paired activities, write in a personal diary on the guidebook pages, plan a six-month social action project and register interest in follow-on programmes. Styled like a postage-stamp passport diary with bold day colours.">
 <meta name="theme-color" content="#272a6a">
@@ -171,7 +171,7 @@ textarea{min-height:88px;resize:vertical}
 body{font:400 16px/1.55 Archivo,system-ui,sans-serif;font-stretch:100%;-webkit-font-smoothing:antialiased;background:var(--paper)}
 h1,h2,h3,.cap,.disp{font-family:Archivo,sans-serif;font-stretch:62%;font-weight:850;letter-spacing:-.005em;line-height:.98}
 h1{font-size:44px}h2{font-size:32px}h3{font-size:24px}
-.bar{background:var(--navy);padding:6px 8px;gap:2px;min-height:56px}
+.bar{background:var(--navy);padding:calc(6px + env(safe-area-inset-top)) 8px 6px;gap:2px;min-height:56px}
 .bar .t{font:600 16px Archivo,sans-serif;letter-spacing:0;padding-left:6px}
 .ib{width:42px;height:42px;border-radius:10px}.ib svg{width:22px;height:22px}.ib.home{background:transparent;color:var(--yellow)}
 .bell{position:relative}.badge{position:absolute;top:6px;right:5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--orange);color:#fff;font:700 11px/17px Archivo,sans-serif;text-align:center}
@@ -348,6 +348,11 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--ink)}
 <script>
 {
 const D=window.YLC, app=document.getElementById('app'), T=document.getElementById('title');
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const NP=n=>NATIVE&&Capacitor.Plugins&&Capacitor.Plugins[n];
+const standalone=()=>NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const UA=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='ylc-pocket-v1';
 let S={entries:{},sap:{},eoi:null,dreams:[],help:[],prev:null,hist:[]};
@@ -457,7 +462,7 @@ function home(){
   const HINT={days:'Day '+c.day,studio:'3 activities',guide:'162 pages',diary:written?written+' pages written':'',sap:nxt?'Next: '+nxt.label:'Complete',beyond:'',programmes:S.eoi?'Interest sent':'4 programmes'};
   const back=S.prev&&S.prev!=='#home'?`<a class="resume" href="${esc(S.prev)}"><span>Continue where you left off</span><b>Return</b></a>`:'';
   app.innerHTML=`${fieldFor(j)}${j==='org'?'':stampsRow(j)}
-    ${latestAlert()}${back}${standalone()?'':`<a class="resume inst" href="#install"><span><b class="t1">Add YLC Pocket to your home screen</b><br><span class="muted">Opens like an app and works without signal</span></span><b>How</b></a>`}${S.push||!('Notification' in window)||Notification.permission==='denied'||!standalone()?'':`<a class="resume" href="#profile"><span>Get buzzes even when the app is closed</span><b>Turn on</b></a>`}${S.me?'':`<a class="resume" href="#profile"><span>Add your name and role so organisers can reach you</span><b>Add</b></a>`}
+    ${latestAlert()}${back}${standalone()?'':`<a class="resume inst" href="#install"><span><b class="t1">Add YLC Pocket to your home screen</b><br><span class="muted">Opens like an app and works without signal</span></span><b>How</b></a>`}${S.push||(!NATIVE&&(!('Notification' in window)||Notification.permission==='denied'||!standalone()))?'':`<a class="resume" href="#profile"><span>Get buzzes even when the app is closed</span><b>Turn on</b></a>`}${S.me?'':`<a class="resume" href="#profile"><span>Add your name and role so organisers can reach you</span><b>Add</b></a>`}
     <a class="ask" href="#ask"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Ask YLC about sessions, pages and dates</span></a>
     <section class="index"><h2>Contents</h2>${J.order.map(k=>{const t=SPACES[k];return `<a class="ix" href="#${k}"><span class="nm">${t[0]}</span><span class="hint">${HINT[k]||''}</span><span class="ds">${t[1]}</span></a>`}).join('')}</section>
     <p class="muted foot">Demo version. <a href="#profile">Your profile</a></p>`;
@@ -779,7 +784,7 @@ function showBuzz(a){
     ${a.body?`<p>${esc(a.body)}</p>`:''}<p class="bf">From ${esc(a.from)}, ${ago(a.at)}</p>
     <div class="bb"><button class="btn signal" data-s="coming">On my way</button><button class="btn" data-s="cant">Can’t make it</button></div></div>`;
   document.body.appendChild(el);
-  if(a.type==='buzz'){try{navigator.vibrate&&navigator.vibrate([400,150,400,150,600])}catch(e){}beep()}
+  if(a.type==='buzz'){try{if(NP('Haptics')){const H=NP('Haptics');H.vibrate({duration:500});setTimeout(()=>H.vibrate({duration:500}),700);setTimeout(()=>H.vibrate({duration:800}),1400)}else navigator.vibrate&&navigator.vibrate([400,150,400,150,600])}catch(e){}beep()}
   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ack(a,b.dataset.s);el.remove()});
   el.querySelector('[data-s]').focus();
 }
@@ -984,7 +989,23 @@ async function restore(code){const secret=String(code||'').toLowerCase().replace
     Object.assign(S,{diary:d.diary||{},entries:d.entries||{},sap:d.sap||{},dreams:d.dreams||[],me:d.me||S.me,eoi:d.eoi||S.eoi,secret,dev});save();lastBackup=bpayload();return true}catch(e){return false}}
 // Push notifications
 const urlB64=s=>{const p='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
+async function nativePush(quiet){
+  const P=NP('PushNotifications');if(!P)return false;
+  let perm=await P.checkPermissions();if(perm.receive!=='granted')perm=await P.requestPermissions();
+  if(perm.receive!=='granted'){quiet||toast('Notifications are off. Allow them in Settings → Apps → YLC Pocket.');return false}
+  await P.register();S.push=true;save();quiet||toast('Done. Buzzes will reach you even when the app is closed.');if(location.hash==='#profile')profile();return true}
+function nativeSetup(){
+  const P=NP('PushNotifications');
+  try{const SB=NP('StatusBar');SB&&SB.setStyle&&SB.setStyle({style:'DARK'});SB&&SB.setBackgroundColor&&SB.setBackgroundColor({color:'#272a6a'})}catch(e){}
+  if(!P)return;
+  try{P.createChannel({id:'buzz',name:'Buzz alerts',description:'Urgent calls from the organisers',importance:5,visibility:1,vibration:true,lights:true,lightColor:'#F15822'});
+    P.createChannel({id:'alerts',name:'Announcements and meeting calls',description:'Updates from the organisers',importance:4,visibility:1,vibration:true})}catch(e){}
+  P.addListener('registration',async t=>{try{const F=await FBP;await F.saveToken(t.value,S.me?S.me.role:'','android')}catch(e){}});
+  P.addListener('pushNotificationActionPerformed',()=>{location.hash='#alerts'});
+  if(S.push)P.register().catch(()=>{});
+}
 async function enablePush(quiet){
+  if(NATIVE)return nativePush(quiet);
   if(!('serviceWorker' in navigator)||!('Notification' in window))return quiet||toast(isIOS&&!standalone()?'On iPhone, add YLC Pocket to your home screen first, then turn alerts on from there.':'This browser can’t receive alerts while closed.');
   if(!window.FCM_VAPID_KEY)return quiet||toast('Closed-app alerts aren’t switched on for this event yet.');
   try{const perm=await Notification.requestPermission();if(perm!=='granted')return quiet||toast('Notifications are blocked. Allow them for this site in your phone settings.');
@@ -995,10 +1016,8 @@ setInterval(()=>{if(document.visibilityState!=='visible')return;
   if(location.hash==='#help')myHelp();if(location.hash==='#organiser')orgRefresh();backup()},15000);
 
 
+if(NATIVE)nativeSetup();
 // ---------- Install: add to home screen ----------
-const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const UA=navigator.userAgent;
-const isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const inApp=/Instagram|FBAN|FBAV|Line\/|WhatsApp|Snapchat|TikTok/i.test(UA);
 const iosOther=isIOS&&/CriOS|FxiOS|EdgiOS/.test(UA);
 let deferred=null;

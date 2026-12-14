@@ -26,3 +26,13 @@ The app runs on Vercel and keeps its shared data in Firebase:
 
 ## Testing locally
 `npx firebase emulators:start --project demo-ylc --only firestore,auth`, then serve this folder on `localhost`. With no config set, the app connects to the emulators automatically.
+
+## Android app (Capacitor)
+`mobile/` wraps the live site in a native Android app (package `pk.edu.sol.ylcpocket`) with native push and vibration.
+GitHub Actions (`.github/workflows/android.yml`) builds a test APK on every change to `mobile/` (Actions tab → latest run → Artifacts).
+Test APKs are signed with a shared debug key so new versions install over old ones.
+
+For the Play Store, create an upload key once (keep a backup; every future update, including a Flutter rebuild, must use it):
+`keytool -genkeypair -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`
+then add these GitHub repository secrets: `ANDROID_KEYSTORE_BASE64` (the file, base64-encoded), `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD`. The workflow then also produces `YLC-Pocket-PlayStore.aab`.

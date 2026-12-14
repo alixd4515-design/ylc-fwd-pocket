@@ -90,6 +90,7 @@ if (!cfg) {
     async getDiary(dev) { await ready; const s = await F.getDoc(D('diaries', dev)); return s.exists() ? s.data() : null; },
 
     // notifications when the app is closed
+    async saveToken(token, role, platform) { await ready; await F.setDoc(D('pushTokens', me().uid), { token, role: role || '', platform: platform || 'web', at: Date.now() }); },
     async enablePush(role) {
       if (!(await F.isSupported())) throw new Error('unsupported');
       const reg = await navigator.serviceWorker.ready;
