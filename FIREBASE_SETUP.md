@@ -18,7 +18,7 @@ The app runs on Vercel and keeps its shared data in Firebase:
 4. **Firestore → Rules:** replace everything with the contents of `firestore.rules` and click Publish.
 5. **Project settings → Your apps → Web app:** register an app, copy the `firebaseConfig` object into `firebase-config.js` as `window.FIREBASE_CONFIG = { ... }`.
 6. **Project settings → Cloud Messaging → Web Push certificates → Generate key pair:** put the public key in `firebase-config.js` as `window.FCM_VAPID_KEY`.
-7. **Project settings → Service accounts → Generate new private key.** Do not commit or share this file. In Vercel → project `ylc-fwd-pocket` → Settings → Environment Variables, add `FIREBASE_SERVICE_ACCOUNT` with the file's whole contents (Production and Preview).
+7. **Alerts with the app closed need no key file.** `api/notify.js` uses Workload Identity Federation: Google Cloud → IAM → Workload Identity Federation has a pool `vercel` with an OIDC provider `vercel` (issuer `https://oidc.vercel.com/mir-muhammad-alis-projects`, audience `https://vercel.com/mir-muhammad-alis-projects`, condition `assertion.project == 'ylc-fwd-pocket'`), and that pool may act as `firebase-adminsdk-fbsvc@ylc-fwd-pocket.iam.gserviceaccount.com`. Check it with `GET /api/notify?check=1`. If you move to another Vercel team, update the issuer and audience.
 8. **Organisers:** for each organiser
    - Authentication → Users → Add user (email + password).
    - Firestore → Start collection `organisers` → document ID = their email in lowercase (for example `amna@sol.edu.pk`), any field such as `name`.
