@@ -1,10 +1,9 @@
 name: Device test (Android emulator)
 on:
-  workflow_dispatch:
-    inputs:
-      wait_minutes:
-        description: Minutes to wait for a buzz after the app is closed
-        default: '20'
+  # Runs when the test itself changes on the firebase branch (manual starts need the main branch, which is left alone).
+  push:
+    branches: [firebase]
+    paths: ['mobile/test/**', '.github/workflows/device-test.yml']
 jobs:
   emulator:
     runs-on: ubuntu-latest
@@ -31,7 +30,7 @@ jobs:
       - name: Run on a Pixel emulator (Android 14, Google APIs)
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          WAIT_MINUTES: ${{ inputs.wait_minutes }}
+          WAIT_MINUTES: '25'
         with:
           api-level: 34
           target: google_apis
