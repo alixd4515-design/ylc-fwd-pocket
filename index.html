@@ -21,7 +21,7 @@
    PICTURE: the real guidebook cover on the title screen; real printed pages inside.
    COLOUR and TYPE: navy #272a6a ground, orange #f15822, yellow #ffd84a, each day in its printed colour; Barlow Condensed (the diary's condensed caps) + Montserrat.
    LAYOUT: one 560px phone column; sticky bar with Home and social icons on every screen. */
-:root{color-scheme:light dark;--navy:#272a6a;--orange:#f15822;--yellow:#ffd84a;--bg:light-dark(#f4f1ea,#14142e);--card:light-dark(#fff,#1f2047);--ink:light-dark(#1b1d45,#eef0ff);--soft:light-dark(#5b5e86,#b5b8de);--line:light-dark(#dcd8cc,#34366a);--dc:var(--navy);--dd:var(--navy)}
+:root{color-scheme:light dark;--navy:#272a6a;--orange:#f15822;--yellow:#ffd84a;--bg:#f4f1ea;--card:#fff;--ink:#1b1d45;--soft:#5b5e86;--line:#dcd8cc;--dc:var(--navy);--dd:var(--navy)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14142e;--card:#1f2047;--ink:#eef0ff;--soft:#b5b8de;--line:#34366a}}:root[data-theme=dark]{--bg:#14142e;--card:#1f2047;--ink:#eef0ff;--soft:#b5b8de;--line:#34366a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
@@ -167,7 +167,7 @@ textarea{min-height:88px;resize:vertical}
    One loud thing: today's colour field with the live session set huge, like a departure board. Everything else is quiet paper.
    Type: Archivo only. Condensed heavy (wdth 62) for display, normal width for reading.
    Colour: ink #191B4D, navy #272A6A, paper #F5F6FA, sheet #FFF, signal #F15822, jubilee #FFD84A; each day floods its own colour. */
-:root{--paper:light-dark(#f5f6fa,#0f1029);--sheet:light-dark(#ffffff,#181a3d);--ink:light-dark(#191b4d,#eef0ff);--soft:light-dark(#5d6080,#a7aacb);--rule:light-dark(#dfe1ea,#2b2d57);--bg:var(--paper);--card:var(--sheet);--line:var(--rule)}
+:root{--paper:#f5f6fa;--sheet:#ffffff;--ink:#191b4d;--soft:#5d6080;--rule:#dfe1ea;--bg:var(--paper);--card:var(--sheet);--line:var(--rule)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#0f1029;--sheet:#181a3d;--ink:#eef0ff;--soft:#a7aacb;--rule:#2b2d57}}:root[data-theme=dark]{--paper:#0f1029;--sheet:#181a3d;--ink:#eef0ff;--soft:#a7aacb;--rule:#2b2d57}
 body{font:400 16px/1.55 Archivo,system-ui,sans-serif;font-stretch:100%;-webkit-font-smoothing:antialiased;background:var(--paper)}
 h1,h2,h3,.cap,.disp{font-family:Archivo,sans-serif;font-stretch:62%;font-weight:850;letter-spacing:-.005em;line-height:.98}
 h1{font-size:44px}h2{font-size:32px}h3{font-size:24px}
@@ -239,7 +239,7 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--ink)}
 .ix .nm{font-size:18px;font-weight:650;line-height:1.25}
 .ix .hint{font-size:13.5px;font-weight:600;color:var(--orange);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ix .ds{grid-column:1/-1;font-size:14px;color:var(--soft);margin-top:2px}
-.ix:active{background:light-dark(#eceef5,#1d1f47)}
+.ix:active{background:#eceef5}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ix:active{background:#1d1f47}}:root[data-theme=dark] .ix:active{background:#1d1f47}
 .lat{display:block;margin:18px 0 0;padding:12px 14px;border-left:3px solid var(--orange);background:var(--sheet);border-radius:0 10px 10px 0;text-decoration:none;color:var(--ink)}
 .lat small{display:block;font-size:13px;color:var(--soft)}.lat b{font-size:16px;font-weight:650}
 .resume{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--sheet);text-decoration:none;font-size:14.5px;color:var(--ink);border:0}.resume b{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}

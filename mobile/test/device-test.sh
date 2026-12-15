@@ -5,16 +5,20 @@ PKG=pk.edu.sol.ylcpocket
 WAIT=${WAIT_MINUTES:-20}
 S=mobile/test-out; mkdir -p $S
 shot(){ sleep "${2:-3}"; adb exec-out screencap -p > "$S/$1.png"; echo "screenshot $1"; }
-js(){ node mobile/test/cdp.mjs "$1"; }
+connect(){
+  PID=$(adb shell pidof $PKG | tr -d '\r')
+  if [ -z "$PID" ]; then echo "(app not running, opening it again)"; adb shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 15; PID=$(adb shell pidof $PKG | tr -d '\r'); fi
+  adb forward --remove-all; adb forward tcp:9222 localabstract:webview_devtools_remote_$PID >/dev/null
+}
+js(){ connect; for t in 1 2 3; do node mobile/test/cdp.mjs "$1" 2>/dev/null && return; sleep 3; connect; done; echo '"(could not reach the app)"'; }
 
+echo "letting Google Play services finish starting after first boot"; sleep 75
 adb install -r mobile/out/YLC-Pocket.apk
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell am start -W -n $PKG/.MainActivity
 shot 01-launch 20
-PID=$(adb shell pidof $PKG | tr -d '\r')
-adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
-echo "page:"; js "JSON.stringify({url:location.href,native:!!(window.Capacitor&&Capacitor.isNativePlatform()),title:document.title})"
-for h in home days page-12 diary write-12 alerts help programmes profile; do
+echo "page:"; js "JSON.stringify({url:location.href,native:!!(window.Capacitor&&Capacitor.isNativePlatform()),webview:(navigator.userAgent.match(/Chrome\\/[0-9.]+/)||[''])[0]})"
+for h in home day-1 page-12 diary alerts help programmes profile; do
   js "location.hash='#$h';true" >/dev/null; shot "02-$h" 4
 done
 echo "turning on alerts:"
