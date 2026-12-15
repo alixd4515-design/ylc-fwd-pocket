@@ -1051,6 +1051,7 @@ setTimeout(()=>{if(!standalone()&&(fromCard||!S.installSeen))installSheet()},120
 function route(){
   const h=(location.hash||'#home').slice(1);let m;
   window.scrollTo(0,0);
+  if(h!=='install'&&h!=='home'&&h)document.querySelector('.sheet')?.remove();
   if(h==='home'||!h)home();
   else if(h==='days')days();
   else if(m=h.match(/^day-(\d)$/))days(+m[1]);
@@ -1076,7 +1077,7 @@ function goBack(){if(navs>0){navs-=2;history.back()}else location.hash='#home'}
 document.getElementById('back').onclick=goBack;
 const tabs=()=>{const hh=location.hash||'#home';document.querySelectorAll('.tabbar a').forEach(a=>{const k=a.dataset.k;a.classList.toggle('on',k==='home'?(hh==='#home'||hh==='#'):hh.startsWith('#'+k)||(k==='days'&&hh.startsWith('#day-'))||(k==='guide'&&hh.startsWith('#page-'))||(k==='diary'&&(hh.startsWith('#write-')||hh.startsWith('#form-')||hh==='#reflections')))})};
 if(location.hostname==='localhost')Object.assign(window,{sentList,orgRefresh,myHelp,backup,restore,save,getS:()=>S});
-addEventListener('hashchange',()=>{const go=()=>{route();tabs()};document.startViewTransition?document.startViewTransition(go):go()});route();tabs();
+addEventListener('hashchange',()=>{const go=()=>{route();tabs()};if(!document.startViewTransition)return go();const t=document.startViewTransition(go);[t.ready,t.finished,t.updateCallbackDone].forEach(x=>x&&x.catch(()=>{}))});route();tabs();
 }
 </script>
 </body>
